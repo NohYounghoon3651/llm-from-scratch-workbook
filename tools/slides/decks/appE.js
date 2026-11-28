@@ -1,7 +1,7 @@
 module.exports = {
   title: "부록 E LoRA를 사용한 파라미터 효율적인 미세 튜닝", short: "부록 E LoRA 미세 튜닝",
   slides: [
-    { type: "cover", kicker: "APPENDIX E · 실습 워크북", title: "LoRA로 하는\n파라미터 효율적 미세 튜닝", subtitle: "사전 훈련 가중치는 얼리고 작은 저랭크 행렬만 학습하는 LoRA를 직접 구현해 6장 스팸 분류기를 다시 미세 튜닝합니다", meta: "교재: 부록 E (E.1~E.4)  |  노트북: 080421/appendix-E/01_main-chapter-code/appendix-E.ipynb  |  소요: 3시간  |  선수: 6장", chips: ["PEFT", "저랭크 분해", "LoRALayer", "rank·alpha", "가중치 병합"], hi: 2 },
+    { type: "cover", kicker: "APPENDIX E · 실습 워크북", title: "LoRA로 하는\n파라미터 효율적 미세 튜닝", subtitle: "사전 훈련 가중치는 얼리고 작은 저랭크 행렬만 학습하는 LoRA를 직접 구현해 6장 스팸 분류기를 다시 미세 튜닝합니다", meta: "교재: 부록 E (E.1~E.4)  |  노트북: AppendixE/01_main-chapter-code/appendix-E.ipynb  |  소요: 3시간  |  선수: 6장", chips: ["PEFT", "저랭크 분해", "LoRALayer", "rank·alpha", "가중치 병합"], hi: 2 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "LoRA 원리", t: "가중치 변화 ΔW를 두 작은 행렬 **A·B의 곱**으로 근사하는 아이디어를 설명한다" },
       { h: "직접 구현", t: "`LoRALayer`, `LinearWithLoRA`, `replace_linear_with_lora` 를 구현한다" },

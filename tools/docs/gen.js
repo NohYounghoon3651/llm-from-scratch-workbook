@@ -29,6 +29,7 @@ const fence = (code, lang = "python") => "```" + (lang === "bash" ? "bash" : lan
 const slug = (d) => d.title.replace(/[·,()]/g, "").replace(/\s+/g, "-");
 
 const index = [];
+const LINEMAP = {};
 for (const [key, dir] of DECKS) {
   const d = require(path.join(ROOT, "tools", "slides", "decks", key + ".js"));
   const S = d.slides;
@@ -61,7 +62,16 @@ for (const [key, dir] of DECKS) {
       code = code.replace(/^(\S.*)#\s*KeyError 발생\s*$/m, "try:\n    $1# KeyError 발생 (의도된 오류)\nexcept KeyError as e:\n    print('의도된 KeyError:', e)");
       py.push(code);
     }
-    W(path.join(ROOT, dir, "workbook", `${key}_slides.py`), py.join("\n") + "\n");
+    const text = (py.join("\n") + "\n").replace(/\n{3,}/g, "\n\n");
+    W(path.join(ROOT, dir, "workbook", `${key}_slides.py`), text);
+    // 슬라이드 → 스크립트 줄 번호 (슬라이드의 GitHub 링크용)
+    const L = text.split("\n");
+    const marks = L.map((l, i) => (l.startsWith("# %% ") ? i + 1 : 0)).filter(Boolean);
+    runnable.forEach((s, k) => {
+      const a = marks[k], b0 = (marks[k + 1] || L.length) - 1;
+      let b = b0; while (b > a && !L[b - 1].trim()) b--;
+      LINEMAP[`${key}:${S.indexOf(s)}`] = [a, b];
+    });
   }
 
   // ---------- 워크시트 (학생용) ----------
@@ -160,5 +170,6 @@ W(path.join(ROOT, "workbook", "README.md"), [
   "3. 강의에서 안내한 방식(LMS 업로드 또는 PR)으로 제출합니다.", "",
   "> 이 파일들은 `node tools/docs/gen.js` 로 슬라이드 명세에서 생성됩니다. 내용을 고칠 때는 `tools/slides/decks/*.js` 를 수정한 뒤 다시 생성하세요.", "",
 ].join("\n"));
+fs.writeFileSync(path.join(ROOT, "tools", "slides", "linemap.json"), JSON.stringify(LINEMAP, null, 0).replace(/],/g, "],\n") + "\n");
 console.log("generated for", index.length, "decks");
 module.exports = index;

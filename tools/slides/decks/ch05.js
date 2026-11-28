@@ -1,7 +1,7 @@
 module.exports = {
   title: "5장 레이블이 없는 데이터를 활용한 사전 훈련", short: "5장 사전 훈련",
   slides: [
-    { type: "cover", kicker: "CHAPTER 5 · 실습 워크북", title: "레이블 없는 데이터로\n사전 훈련하기", subtitle: "손실 함수로 생성 품질을 측정하고, 훈련 루프로 GPT를 직접 학습시킨 뒤, 디코딩 전략과 OpenAI GPT-2 가중치 로드까지 실습합니다", meta: "교재: 5장 (5.1~5.5)  |  노트북: 080421/ch05/01_main-chapter-code/ch05.ipynb  |  소요: 8시간 (4회차)  |  GPU 권장(필수 아님)", chips: ["크로스 엔트로피", "혼잡도", "훈련 루프", "온도·top-k", "GPT-2 가중치"], hi: 2 },
+    { type: "cover", kicker: "CHAPTER 5 · 실습 워크북", title: "레이블 없는 데이터로\n사전 훈련하기", subtitle: "손실 함수로 생성 품질을 측정하고, 훈련 루프로 GPT를 직접 학습시킨 뒤, 디코딩 전략과 OpenAI GPT-2 가중치 로드까지 실습합니다", meta: "교재: 5장 (5.1~5.5)  |  노트북: Chapter05/01_main-chapter-code/ch05.ipynb  |  소요: 8시간 (4회차)  |  GPU 권장(필수 아님)", chips: ["크로스 엔트로피", "혼잡도", "훈련 루프", "온도·top-k", "GPT-2 가중치"], hi: 2 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "손실과 혼잡도", t: "생성 결과를 **크로스 엔트로피 손실**과 **혼잡도(perplexity)** 로 수치화한다" },
       { h: "훈련 루프", t: "`train_model_simple` 로 GPT를 학습시키고 훈련·검증 손실 곡선을 해석한다" },
@@ -17,9 +17,9 @@ module.exports = {
     ], foot: "실습 시간 감각: 5.2절 훈련은 노트북 CPU 약 5~10분, GPU 수십 초입니다. 5.5절 GPT-2 124M 다운로드는 약 500MB입니다." },
     { type: "code", lang: "bash", title: "실습 준비: 필요한 파일", code:
 `(.venv) $ mkdir -p ~/llm/my-labs/ch05 && cd ~/llm/my-labs/ch05
-(.venv) $ SRC=~/llm/080421/ch05/01_main-chapter-code
+(.venv) $ SRC=~/llm/llm-from-scratch-workbook/Chapter05/01_main-chapter-code
 (.venv) $ cp $SRC/ch05.ipynb $SRC/previous_chapters.py $SRC/gpt_download.py .
-(.venv) $ cp ~/llm/080421/ch02/01_main-chapter-code/the-verdict.txt .
+(.venv) $ cp ~/llm/llm-from-scratch-workbook/Chapter02/01_main-chapter-code/the-verdict.txt .
 
 # previous_chapters.py 에 들어 있는 것 (2~4장 결과물)
 (.venv) $ grep -n "^def \\|^class " previous_chapters.py
@@ -343,7 +343,7 @@ print_sampled_tokens(probas)`, out:
   1 x moves
   0 x pizza
 376 x toward
-  4 x you`, split: 7.6, check: "(샘플 개수는 PyTorch 버전에 따라 조금 다를 수 있습니다) `torch.multinomial` 은 확률에 **비례해서** 뽑습니다. 그래서 대부분 forward/toward지만 가끔 다른 단어도 나옵니다. 매번 같은 답만 내는 argmax와의 차이입니다." },
+  4 x you`, split: 7.6, check: "`torch.multinomial` 은 확률에 **비례해서** 뽑아 대부분 forward/toward, 가끔 다른 단어가 나옵니다 (argmax는 항상 같은 답). 개수는 버전마다 조금 다릅니다." },
     { type: "codeout", title: "5.3.1 온도 스케일링", file: "ch05.ipynb", code:
 `def softmax_with_temperature(logits, temperature):
     scaled_logits = logits / temperature

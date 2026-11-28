@@ -1,7 +1,7 @@
 module.exports = {
   title: "4장 밑바닥부터 GPT 모델 구현하기", short: "4장 GPT 모델 구현",
   slides: [
-    { type: "cover", kicker: "CHAPTER 4 · 실습 워크북", title: "밑바닥부터\nGPT 모델 구현하기", subtitle: "층 정규화, GELU 피드포워드, 숏컷 연결, 트랜스포머 블록을 조립해 1억 2,400만 파라미터 GPT-2를 완성하고 텍스트를 생성합니다", meta: "교재: 4장 (4.1~4.7)  |  노트북: 080421/ch04/01_main-chapter-code/ch04.ipynb  |  소요: 6시간 (3회차)", chips: ["LayerNorm", "GELU", "숏컷 연결", "트랜스포머 블록", "GPTModel"], hi: 4 },
+    { type: "cover", kicker: "CHAPTER 4 · 실습 워크북", title: "밑바닥부터\nGPT 모델 구현하기", subtitle: "층 정규화, GELU 피드포워드, 숏컷 연결, 트랜스포머 블록을 조립해 1억 2,400만 파라미터 GPT-2를 완성하고 텍스트를 생성합니다", meta: "교재: 4장 (4.1~4.7)  |  노트북: Chapter04/01_main-chapter-code/ch04.ipynb  |  소요: 6시간 (3회차)", chips: ["LayerNorm", "GELU", "숏컷 연결", "트랜스포머 블록", "GPTModel"], hi: 4 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "GPT 전체 구조", t: "임베딩 → 트랜스포머 블록 ×N → 최종 정규화 → 출력층의 흐름을 그리고 설명한다" },
       { h: "구성 요소 구현", t: "`LayerNorm`, `GELU`, `FeedForward`, 숏컷 연결을 직접 구현하고 역할을 설명한다" },

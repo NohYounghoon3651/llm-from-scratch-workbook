@@ -1,7 +1,7 @@
 module.exports = {
   title: "부록 A 파이토치 소개", short: "부록 A 파이토치 기초",
   slides: [
-    { type: "cover", kicker: "APPENDIX A · 실습 워크북", title: "파이토치 소개\n(PyTorch 기초)", subtitle: "텐서, 자동 미분, nn.Module, Dataset/DataLoader, 훈련 루프, GPU와 다중 GPU 훈련까지 본문 실습에 필요한 파이토치 기초를 다집니다", meta: "교재: 부록 A (A.1~A.9)  |  노트북: 080421/appendix-A/01_main-chapter-code/code-part1.ipynb, code-part2.ipynb  |  소요: 4시간  |  2장 이전 또는 병행 권장", chips: ["텐서", "autograd", "nn.Module", "DataLoader", "GPU"], hi: 0 },
+    { type: "cover", kicker: "APPENDIX A · 실습 워크북", title: "파이토치 소개\n(PyTorch 기초)", subtitle: "텐서, 자동 미분, nn.Module, Dataset/DataLoader, 훈련 루프, GPU와 다중 GPU 훈련까지 본문 실습에 필요한 파이토치 기초를 다집니다", meta: "교재: 부록 A (A.1~A.9)  |  노트북: AppendixA/01_main-chapter-code/code-part1.ipynb, code-part2.ipynb  |  소요: 4시간  |  2장 이전 또는 병행 권장", chips: ["텐서", "autograd", "nn.Module", "DataLoader", "GPU"], hi: 0 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "텐서 다루기", t: "텐서 생성·자료형·모양 변경·행렬 곱을 자유롭게 사용한다" },
       { h: "자동 미분", t: "계산 그래프와 `backward()`, `requires_grad` 의 의미를 설명한다" },
@@ -337,7 +337,7 @@ for epoch in range(num_epochs):
       { h: "동일한 갱신", t: ["모든 복제본이 같은 가중치 유지"] },
     ], foot: "실행 예: `torchrun --nproc_per_node=2 DDP-script-torchrun.py` (저장소 appendix-A 폴더). DDP는 주피터 노트북이 아닌 **파이썬 스크립트**로 실행해야 합니다." },
     { type: "code", lang: "bash", title: "A.9.3 DDP 스크립트 실행해 보기", code:
-`(.venv) $ cd ~/llm/080421/appendix-A/01_main-chapter-code
+`(.venv) $ cd ~/llm/llm-from-scratch-workbook/AppendixA/01_main-chapter-code
 (.venv) $ ls
 DDP-script-torchrun.py  DDP-script.py  README.md  code-part1.ipynb ...
 

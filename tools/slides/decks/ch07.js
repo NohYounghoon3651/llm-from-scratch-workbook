@@ -1,7 +1,7 @@
 module.exports = {
   title: "7장 지시를 따르도록 미세 튜닝하기", short: "7장 지시 미세 튜닝",
   slides: [
-    { type: "cover", kicker: "CHAPTER 7 · 실습 워크북", title: "지시를 따르도록\n미세 튜닝하기", subtitle: "지시-응답 데이터 1,100개로 GPT-2 medium(355M)을 지도 미세 튜닝하고, 응답을 추출해 Llama 3로 자동 채점합니다", meta: "교재: 7장 (7.1~7.9)  |  노트북: 080421/ch07/01_main-chapter-code/ch07.ipynb  |  소요: 8시간 (4회차)  |  GPU 강력 권장 (Colab T4)", chips: ["지시 데이터", "프롬프트 포맷", "collate 함수", "SFT", "LLM 평가"], hi: 3 },
+    { type: "cover", kicker: "CHAPTER 7 · 실습 워크북", title: "지시를 따르도록\n미세 튜닝하기", subtitle: "지시-응답 데이터 1,100개로 GPT-2 medium(355M)을 지도 미세 튜닝하고, 응답을 추출해 Llama 3로 자동 채점합니다", meta: "교재: 7장 (7.1~7.9)  |  노트북: Chapter07/01_main-chapter-code/ch07.ipynb  |  소요: 8시간 (4회차)  |  GPU 강력 권장 (Colab T4)", chips: ["지시 데이터", "프롬프트 포맷", "collate 함수", "SFT", "LLM 평가"], hi: 3 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "지시 데이터와 포맷", t: "instruction·input·output 데이터를 **Alpaca 스타일 프롬프트**로 변환한다" },
       { h: "효율적 배치 구성", t: "배치별 패딩, 타깃 이동, `-100` 마스킹을 하는 **커스텀 collate 함수**를 구현한다" },
@@ -15,7 +15,7 @@ module.exports = {
     ], foot: "6장과 달리 출력층을 바꾸지 않습니다. 모델은 여전히 '다음 토큰 예측'을 하며, 데이터의 형식이 '지시 → 응답'으로 바뀔 뿐입니다." },
     { type: "code", lang: "bash", title: "실습 준비 (로컬 GPU / Colab)", code:
 `(.venv) $ mkdir -p ~/llm/my-labs/ch07 && cd ~/llm/my-labs/ch07
-(.venv) $ SRC=~/llm/080421/ch07/01_main-chapter-code
+(.venv) $ SRC=~/llm/llm-from-scratch-workbook/Chapter07/01_main-chapter-code
 (.venv) $ cp $SRC/ch07.ipynb $SRC/previous_chapters.py $SRC/gpt_download.py .
 (.venv) $ cp $SRC/instruction-data.json .
 (.venv) $ ln -s ~/llm/my-labs/ch05/gpt2 gpt2      # 124M 재사용, 355M은 새로 받음

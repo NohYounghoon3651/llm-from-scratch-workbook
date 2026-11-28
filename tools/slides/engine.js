@@ -87,14 +87,18 @@ function codeRuns(lines, lang, size) {
 }
 
 function rich(text, base = {}) {
-  // **굵게** 와 `코드` 지원
+  // **굵게**, `코드`, [링크](url) 지원
   const parts = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
   let i = 0, m;
   while ((m = re.exec(text)) !== null) {
     if (m.index > i) parts.push({ text: text.slice(i, m.index), options: { ...base } });
     const t = m[0];
     if (t.startsWith("**")) parts.push({ text: t.slice(2, -2), options: { ...base, bold: true } });
+    else if (t.startsWith("[")) {
+      const mm = t.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+      parts.push({ text: mm[1], options: { ...base, color: base.linkColor || HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: mm[2], tooltip: mm[2] } } });
+    }
     else parts.push({ text: t.slice(1, -1), options: { ...base, fontFace: CODE_FONT, color: base.codeColor || HEX.tealDark, bold: true } });
     i = m.index + t.length;
   }
@@ -120,8 +124,14 @@ function est(items, cols) { // 대략 줄 수 추정
   return items.reduce((a, it) => a + Math.max(1, Math.ceil(vw(String(it)) / cols)), 0);
 }
 
-function buildDeck(spec, outFile) {
+function buildDeck(spec, outFile, opts = {}) {
+  const student = opts.variant === "student";
+  const GH = require("./github").info(opts.key, spec);
   const pres = new pptxgen();
+  if (opts.variant === "student") {
+    const add = pres.addSlide.bind(pres);
+    pres.addSlide = (o) => { const sl = add(o); sl.addNotes = () => sl; return sl; };
+  }
   pres.layout = "LAYOUT_WIDE";
   pres.author = spec.author || "LLM 실습 워크북";
   pres.title = spec.title;
@@ -159,8 +169,21 @@ function buildDeck(spec, outFile) {
   let shapeN = 0;
   const on = (p) => `${p}-${++shapeN}`;
 
+  let created = [];      // 현재 슬라이드 명세로 만든 슬라이드들
+  let labelLink = null;  // 코드 패널 제목줄 링크 {text, url}
+  // 슬라이드 아래쪽 GitHub 링크 줄
+  function linkBar(s, items, dark) {
+    const runs = [{ text: "GitHub  ", options: { fontSize: 10, bold: true, color: dark ? HEX.amber : HEX.coral } }];
+    items.filter(Boolean).forEach((it, k) => {
+      if (k) runs.push({ text: "   ·   ", options: { fontSize: 10, color: HEX.gray } });
+      runs.push({ text: it.label + " ", options: { fontSize: 10, color: dark ? "C9D6EA" : HEX.gray } });
+      runs.push({ text: it.text, options: { fontSize: 10, fontFace: CODE_FONT, color: dark ? "FFFFFF" : HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: it.url, tooltip: it.url } } });
+    });
+    s.addText(runs, { x: MX, y: dark ? 6.62 : 6.84, w: W - 2 * MX - 0.9, h: 0.2, valign: "middle", margin: 0, isTextBox: true, fit: "shrink", objectName: on("ghlink") });
+  }
   function content(title, tag) {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+    created.push(s);
     s.addText(title, { placeholder: "title" });
     if (tag) {
       const col = tag.kind === "lab" ? HEX.amber : tag.kind === "code" ? HEX.ink2 : tag.kind === "warn" ? HEX.coral : HEX.teal;
@@ -174,7 +197,9 @@ function buildDeck(spec, outFile) {
     const top = label ? 0.38 : 0.12;
     if (label) {
       ["E4572E", "F2A541", "3DBE8B"].forEach((c, i) => s.addShape(pres.shapes.OVAL, { x: x + 0.18 + i * 0.2, y: y + 0.13, w: 0.12, h: 0.12, fill: { color: c }, line: { color: c }, objectName: on("dot") }));
-      s.addText(label, { x: x + 0.85, y: y + 0.06, w: w - 1.0, h: 0.26, fontSize: 10, color: "8A93A8", fontFace: CODE_FONT, margin: 0, isTextBox: true, objectName: on("codelabel") });
+      const ll = lang !== "out" && labelLink;
+      s.addText(ll ? [{ text: ll.text, options: { color: "9CC9E8", underline: { style: "sng" }, hyperlink: { url: ll.url, tooltip: "GitHub에서 이 코드 보기" } } }, { text: ll.suffix || "", options: { color: "8A93A8" } }] : label,
+        { x: x + 0.85, y: y + 0.06, w: w - 1.0, h: 0.26, fontSize: 10, color: "8A93A8", fontFace: CODE_FONT, margin: 0, isTextBox: true, objectName: on("codelabel") });
     }
     s.addText(codeRuns(lines, lang, size), { x: x + 0.15, y: y + top, w: w - 0.3, h: h - top - 0.1, valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 0, lineSpacingMultiple: 1.0, objectName: on("code") });
   }
@@ -372,7 +397,7 @@ function buildDeck(spec, outFile) {
       if (d.submit) {
         s.addText(rich("📤 제출물  " + d.submit, { fontSize: 12, color: HEX.ink, bold: false }), { x: rx + 0.25, y: 5.6, w: rw - 0.5, h: 1.05, valign: "top", margin: 0, isTextBox: true, objectName: on("submit") });
       }
-      s.addNotes("[강사용 해설]\n" + (d.answer || "학생별 결과를 확인하세요."));
+      if (!student) s.addNotes("[강사용 해설]\n" + (d.answer || "학생별 결과를 확인하세요."));
     },
     // 빈칸 채우기
     fill(d) {
@@ -389,7 +414,7 @@ function buildDeck(spec, outFile) {
       card(s, px, 2.0, pw, 4.8, "FFF4E0");
       s.addText("💡 힌트", { x: px + 0.25, y: 2.15, w: pw - 0.5, h: 0.4, fontSize: 15, bold: true, color: HEX.coral, margin: 0, isTextBox: true, objectName: on("hh") });
       s.addText(bulletRuns(d.hints, { fontSize: 13, color: HEX.ink }, { space: 6 }), { x: px + 0.25, y: 2.65, w: pw - 0.5, h: 4.0, valign: "top", margin: 0, isTextBox: true, objectName: on("hints") });
-      s.addNotes("[정답]\n" + d.answer);
+      if (!student) s.addNotes("[정답]\n" + d.answer);
     },
     quiz(d) {
       const s = content(d.title || "개념 점검 퀴즈", { text: "퀴즈", kind: "lab" });
@@ -404,7 +429,7 @@ function buildDeck(spec, outFile) {
         s.addText("답:", { x: x + 0.85, y: y + ch - 0.45, w: 1, h: 0.3, fontSize: 12, bold: true, color: HEX.gray, margin: 0, isTextBox: true, objectName: on("ans") });
         s.addShape(pres.shapes.LINE, { x: x + 1.25, y: y + ch - 0.2, w: cw - 1.5, h: 0, line: { color: HEX.line, width: 1 }, objectName: on("ansline") });
       });
-      s.addNotes("[퀴즈 정답]\n" + d.qs.map((q, i) => `Q${i + 1}. ${q.a}`).join("\n"));
+      if (!student) s.addNotes("[퀴즈 정답]\n" + d.qs.map((q, i) => `Q${i + 1}. ${q.a}`).join("\n"));
     },
     trouble(d) {
       R.table({ title: d.title || "자주 만나는 오류와 해결", tag: { text: "트러블슈팅", kind: "warn" }, head: ["증상 / 오류 메시지", "원인", "해결 방법"], rows: d.rows, colW: [4.0, 3.4, W - 2 * MX - 7.4], size: d.size || 12, note: d.note, notes: d.notes });
@@ -477,20 +502,242 @@ function buildDeck(spec, outFile) {
         title: "자료 출처와 라이선스", tag: { text: "출처", kind: "concept" },
         bullets: [
           "본 워크북은 『밑바닥부터 만들면서 배우는 LLM』(세바스찬 라시카 지음, 박해선 옮김, 길벗) 강의를 위한 **보조 교안**입니다. 설명과 실습 과제는 교안 작성자가 새로 구성했습니다.",
-          "슬라이드의 예제 코드는 공식 저장소 코드를 바탕으로 합니다: `github.com/rasbt/LLMs-from-scratch` (원저자), `github.com/gilbutITbook/080421` (길벗), `github.com/rickiepark/llm-from-scratch` (옮긴이)",
+          "실습 저장소: [github.com/NohYounghoon3651/llm-from-scratch-workbook](https://github.com/NohYounghoon3651/llm-from-scratch-workbook) — 길벗 예제 코드, 장별 가이드, 워크시트, 슬라이드 코드 스크립트",
+          "예제 코드 원본: `github.com/rasbt/LLMs-from-scratch` (원저자), `github.com/gilbutITbook/080421` (길벗), `github.com/rickiepark/llm-from-scratch` (옮긴이)",
           "해당 코드는 **Apache License 2.0**으로 배포됩니다. 재배포 시 라이선스 고지와 저작권 표시를 유지하세요.",
           "책 본문 내용과 그림은 저작권이 있으므로 학생들에게 **도서를 함께 참고**하도록 안내하세요. 본문 쪽수·절 번호는 번역서 기준입니다.",
-          "슬라이드 노트(발표자 노트)에 **강사용 정답과 해설**이 들어 있습니다. 학생 배포용은 노트를 지우고 PDF로 내보내세요.",
+          student ? "이 슬라이드는 **학생용**입니다(정답 노트 제외). 막히면 코드 패널 위 링크로 GitHub의 검증된 코드와 비교하세요." : "슬라이드 노트(발표자 노트)에 **강사용 정답과 해설**이 들어 있습니다. 학생 배포용은 `node build.js --student` 로 만드세요.",
           "'실행 결과 (예시)'는 저장소 노트북(Colab, PyTorch 2.6) 출력 기준입니다. 무작위 값이 들어가는 결과(생성 문장, 샘플링 개수, 손실 소수점)는 PyTorch 버전·장치에 따라 조금 다를 수 있습니다.",
         ],
       });
     },
   };
 
-  spec.slides.forEach((sl) => {
+  // ---------------- 자기주도 학습 슬라이드 ----------------
+  const L = (text, url) => `[${text}](${url})`;
+  const goalsSlide = spec.slides.find((x) => x.type === "cards" && /목표|완성할 것/.test(x.title || ""));
+  const labsAll = spec.slides.filter((x) => x.type === "lab");
+  const fillsAll = spec.slides.filter((x) => x.type === "fill");
+  const hours = (() => { const m = (spec.slides[0].meta || "").match(/소요:\s*([\d.]+)(?:~([\d.]+))?/); return m ? Number(m[2] || m[1]) : 2; })();
+
+  // 링크 카드 격자
+  function linkCards(title, tag, items, lead) {
+    const s = content(title, tag);
+    let top = 1.35;
+    if (lead) { s.addText(rich(lead, { fontSize: 15, color: HEX.ink }), { x: MX, y: top, w: W - 2 * MX, h: 0.5, valign: "middle", margin: 0, isTextBox: true, objectName: on("lead") }); top += 0.6; }
+    const cols = 2, rows = Math.ceil(items.length / cols), gap = 0.18;
+    const cw = (W - 2 * MX - gap) / cols, ch = Math.min(1.25, (6.75 - top - gap * (rows - 1)) / rows);
+    items.forEach((it, i) => {
+      const x = MX + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+      card(s, x, y, cw, ch, i % 4 === 0 || i % 4 === 3 ? HEX.tint : HEX.tint2);
+      badge(s, x + 0.15, y + 0.15, 0.42, it.icon || i + 1, it.hot ? HEX.amber : HEX.teal, it.hot ? HEX.ink : "FFFFFF");
+      const fs = ch < 0.95 ? 11 : 12;
+      s.addText([{ text: it.h, options: { fontSize: fs + 2, bold: true, color: HEX.ink, breakLine: true } },
+        ...it.links.flatMap((lk, k) => [{ text: lk.text, options: { fontSize: fs, fontFace: CODE_FONT, color: HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: lk.url, tooltip: lk.url } } },
+          { text: k < it.links.length - 1 ? "  " : "", options: { fontSize: fs, ...(k === it.links.length - 1 ? { breakLine: true } : {}) } }]),
+        ...rich(it.t, { fontSize: fs, color: HEX.gray })],
+        { x: x + 0.7, y: y + 0.08, w: cw - 0.85, h: ch - 0.16, valign: "middle", margin: 0, isTextBox: true, fit: "shrink", objectName: on("lcard") });
+    });
+    return s;
+  }
+
+  const S = {
+    howto() {
+      R.steps({
+        title: "혼자서 이 장을 완성하는 방법", tag: { text: "자기주도", kind: "lab" },
+        lead: `이 슬라이드만 따라가면 됩니다. 밑줄 친 파일명은 **GitHub의 해당 파일·줄로 바로 연결**됩니다 (슬라이드쇼에서 클릭).`,
+        steps: [
+          { h: "가이드 읽기", t: [L("GUIDE.md", GH.guideUrl) + " 열기", "학습 목표·진행 순서 확인", "예상 시간 " + hours + "시간"] },
+          { h: "실습 폴더 준비", t: ["`git pull` 로 저장소 최신화", "**실습 준비** 슬라이드대로 `my-labs/" + GH.key + "` 생성"] },
+          { h: "코드 직접 입력", t: ["슬라이드 코드를 **직접 타이핑**해 실행", "막히면 코드 패널 위 링크로 검증된 코드와 비교"] },
+          { h: "실습·워크시트", t: ["개인 실습·빈칸·퀴즈를 " + L("워크시트", GH.worksheetUrl) + "에 기록", "결과 캡처를 `my-labs` 에 저장"] },
+          { h: "점검·기록", t: [L("학습 이슈 #" + GH.issue, GH.issueUrl) + " 체크리스트 확인", "자기 평가 루브릭으로 마무리"] },
+        ],
+        foot: GH.hasScript ? `이 장의 슬라이드 코드 전체: \`${GH.script}\` — 슬라이드 순서와 같으며 \`# %%\` 표시로 슬라이드 제목이 붙어 있습니다.` : `이 장은 개념 중심입니다. 실습 결과는 워크시트에 기록하세요.`,
+      });
+      linkBar(created[created.length - 1], [{ label: "가이드", text: GH.guide, url: GH.guideUrl }, { label: "위키", text: "장별 페이지", url: GH.wiki }]);
+    },
+    map() {
+      const items = [
+        { h: "학습 가이드", links: [{ text: GH.guide, url: GH.guideUrl }], t: "목표·진행 순서·실행 방법·문제 해결이 한 쪽에", hot: true, icon: "G" },
+      ];
+      if (GH.hasScript) items.push({ h: "슬라이드 코드 전체 (검증됨)", links: [{ text: GH.script, url: GH.scriptUrl(-1) }], t: "슬라이드 순서대로 실행 가능한 파이썬 스크립트", hot: true, icon: "S" });
+      items.push({ h: "워크시트 (실습 기록지)", links: [{ text: GH.worksheet, url: GH.worksheetUrl }], t: `개인 실습 ${labsAll.length}개 · 빈칸 ${fillsAll.length}개 · 퀴즈 · 과제`, icon: "W" });
+      if (GH.notebooks.length) items.push({ h: "본문 노트북 (길벗 예제)", links: GH.notebooks.map((f) => ({ text: f, url: GH.fileUrl(`${GH.mainDir}/${f}`) })), t: `\`${GH.mainDir}/\` — 슬라이드와 같은 흐름의 원본`, icon: "N" });
+      if (GH.modules.length) items.push({ h: "보조 모듈·스크립트", links: GH.modules.slice(0, 4).map((f) => ({ text: f, url: GH.fileUrl(`${GH.mainDir}/${f}`) })), t: GH.modules.length > 4 ? `외 ${GH.modules.length - 4}개 — 이전 장 코드 모음, 가중치 다운로드 등` : "이전 장 코드 모음, 가중치 다운로드, 단독 실행 스크립트", icon: "M" });
+      if (GH.data.length) items.push({ h: "실습 데이터", links: GH.data.slice(0, 3).map((f) => ({ text: f, url: GH.fileUrl(`${GH.mainDir}/${f}`) })), t: "작업 폴더로 복사해서 사용", icon: "D" });
+      if (GH.solutions.length) items.push({ h: "연습문제 해답 (스스로 푼 뒤에)", links: GH.solutions.map((f) => ({ text: f, url: GH.fileUrl(`${GH.mainDir}/${f}`) })), t: "교재 연습문제의 공식 해답", icon: "A" });
+      if (GH.bonus.length) items.push({ h: "보너스 자료 (심화)", links: GH.bonus.slice(0, 3).map((f) => ({ text: f, url: GH.treeUrl(`${GH.dir}/${f}`) })), t: GH.bonus.length > 3 ? `외 ${GH.bonus.length - 3}개 — 장 폴더에서 확인` : "책에 없는 추가 실험", icon: "B" });
+      if (GH.key === "ch00") items.push({ h: "환경 설정 자료", links: [{ text: "Chapter00/setup", url: GH.treeUrl("Chapter00/setup") }, { text: "requirements.txt", url: GH.fileUrl("requirements.txt") }], t: "환경 점검 스크립트와 패키지 목록", icon: "E" });
+      items.push({ h: "학습 이슈 · 위키", links: [{ text: "이슈 #" + GH.issue, url: GH.issueUrl }, { text: "위키 장 페이지", url: GH.wiki }], t: "진도 체크리스트와 온라인 가이드", icon: "I" });
+      if (items.length % 2) items.push({ h: "질문하기", links: [{ text: "Discussions", url: GH.discussions }, { text: "실습 오류 신고", url: GH.newIssue }], t: "막힌 내용을 남기면 함께 해결합니다", icon: "?" });
+      linkCards("이 장의 GitHub 자료 지도", { text: "GitHub", kind: "code" }, items.slice(0, 10), `장 폴더: [${GH.dir}/](${GH.folderUrl})  — 모든 파일은 아래 밑줄 링크로 바로 열 수 있습니다.`);
+    },
+    plan() {
+      // 파트별 시간·실습 계획
+      const parts = []; let cur = null;
+      spec.slides.forEach((x) => {
+        if (x.type === "section") { cur = { name: `${x.num}. ${x.title}`, n: 0, labs: [] }; parts.push(cur); }
+        else if (cur) { cur.n++; if (x.type === "lab" || x.type === "fill") cur.labs.push(x.id); }
+      });
+      if (!parts.length) return;
+      const tot = parts.reduce((a, p) => a + p.n, 0);
+      const rows = parts.map((p) => {
+        const min = Math.max(10, Math.round((hours * 60 * p.n) / tot / 10) * 10);
+        return [p.name.replace(/\n/g, " "), `${min}분`, p.labs.length ? p.labs.join(", ") : "—", "☐ 1차   ☐ 복습"];
+      });
+      R.table({ title: "학습 계획과 진도 체크", tag: { text: "계획", kind: "lab" },
+        lead: `총 **${hours}시간** 기준입니다. 한 번에 다 하지 말고 파트 단위로 끊어서 진행하고, 끝난 파트는 체크하세요.`,
+        head: ["파트", "예상 시간", "실습·빈칸", "진도"], colW: [6.0, 1.5, 2.4, W - 2 * MX - 9.9], rows, size: rows.length > 8 ? 12 : 14,
+        note: "권장 리듬: 개념 슬라이드 읽기 → 코드 직접 입력·실행 → 출력 비교 → 실습. 하루 학습이 끝나면 `my-labs` 를 커밋하세요." });
+      linkBar(created[created.length - 1], [{ label: "진도표", text: "학습 이슈 #" + GH.issue, url: GH.issueUrl }, { label: "기록", text: GH.worksheet, url: GH.worksheetUrl }]);
+    },
+    checkpoint(secIdx, endIdx) {
+      const sec = spec.slides[secIdx];
+      const items = [], labs = [], checks = [];
+      let big = null;
+      for (let j = secIdx + 1; j < endIdx; j++) {
+        const x = spec.slides[j];
+        if ((x.type === "code" || x.type === "codeout") && (x.lang || "py") !== "bash" && GH.lines(j)) {
+          const it = { t: x.title, r: GH.lines(j), u: GH.scriptUrl(j) };
+          items.push(it);
+          if (!big || it.r[1] - it.r[0] > big.r[1] - big.r[0]) big = it;
+        }
+        if (x.type === "codeout" && x.check) checks.push(x.check);
+        if (x.type === "lab") labs.push({ t: `실습 ${x.id}  ${x.title}`, u: GH.ws(`실습 ${x.id}. ${x.title}`) });
+        if (x.type === "fill") labs.push({ t: `빈칸 ${x.id}  ${x.title}`, u: GH.ws(`빈칸 ${x.id}. ${x.title}`) });
+      }
+      if (!items.length && !labs.length) return;
+      const s = content(`파트 ${sec.num} 체크포인트: ${sec.title.replace(/\n/g, " ")}`, { text: "체크포인트", kind: "lab" });
+      const lw = 7.7, px = MX + lw + 0.35, pw = W - MX - px;
+      // 왼쪽 위: 실행한 코드 목록
+      s.addText("✔ 실행한 코드  (줄 번호를 클릭하면 GitHub의 검증된 코드로 이동)", { x: MX, y: 1.3, w: lw, h: 0.4, fontSize: 14, bold: true, color: HEX.tealDark, margin: 0, isTextBox: true, objectName: on("cph") });
+      const two = items.length > 8;
+      const fs = items.length > 16 ? 10 : items.length > 8 ? 11 : 12;
+      const per = two ? Math.ceil(items.length / 2) : items.length;
+      const listH = Math.min(3.0, Math.max(0.5, per * fs * 1.75 / 72 + 0.1));
+      [items.slice(0, per), items.slice(per)].forEach((grp, gi) => {
+        if (!grp.length) return;
+        const runs = [];
+        grp.forEach((it, k) => {
+          runs.push({ text: "☐ " + it.t.replace(/`/g, "") + "  ", options: { fontSize: fs, color: HEX.ink } });
+          runs.push({ text: `L${it.r[0]}–${it.r[1]}`, options: { fontSize: fs - 1, fontFace: CODE_FONT, color: HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: it.u, tooltip: it.u }, ...(k < grp.length - 1 ? { breakLine: true } : {}) } });
+        });
+        const cw = two ? (lw - 0.2) / 2 : lw;
+        s.addText(runs, { x: MX + gi * (cw + 0.2), y: 1.75, w: cw, h: listH, valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 3, objectName: on("cpl") });
+      });
+      // 왼쪽 아래: 스스로 확인 질문
+      const qy = 1.75 + listH + 0.2;
+      const qs = checks.slice(0, 4);
+      card(s, MX, qy, lw, 6.7 - qy, HEX.tint);
+      s.addText("🤔 스스로 확인하기", { x: MX + 0.25, y: qy + 0.12, w: lw - 0.5, h: 0.35, fontSize: 14, bold: true, color: HEX.ink, margin: 0, isTextBox: true, objectName: on("cpq") });
+      const qitems = [...qs, ...["이 파트의 코드에서 **입력과 출력의 모양(shape)**이 어떻게 바뀌는지 한 줄씩 설명할 수 있나요?", "값(시드, 길이, 차원)을 하나 바꾸면 출력이 어떻게 달라질지 **먼저 예측한 뒤** 실행해 보세요.", `이 파트의 핵심(${(sec.desc || sec.title).replace(/\n/g, " ").slice(0, 60)})을 **세 문장으로 설명**해 워크시트 메모란에 적어 보세요.`]].slice(0, 5);
+      const ql = est(qitems, 70), qh = 6.7 - qy - 0.6;
+      s.addText(bulletRuns(qitems, { fontSize: ql * 0.24 > qh ? 10 : ql * 0.26 > qh ? 11 : 12, color: HEX.ink }, { space: 4 }), { x: MX + 0.25, y: qy + 0.5, w: lw - 0.5, h: 6.7 - qy - 0.6, valign: "top", margin: 0, isTextBox: true, objectName: on("cpqs") });
+      // 오른쪽: 실습 + 다시 쓰기 도전
+      card(s, px, 1.3, pw, 5.4, "FFF4E0");
+      const runs = [{ text: labs.length ? "📝 이 파트의 실습" : "📝 기록", options: { fontSize: 14, bold: true, color: HEX.coral, breakLine: true } }];
+      if (labs.length) labs.forEach((l) => runs.push({ text: "☐ " + l.t.replace(/`/g, ""), options: { fontSize: 12, color: HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: l.u, tooltip: "워크시트에 기록" }, breakLine: true } }));
+      else runs.push({ text: "코드 실행 결과를 워크시트 메모란에 적어 두세요", options: { fontSize: 12, color: HEX.ink, breakLine: true } });
+      runs.push({ text: " ", options: { fontSize: 8, breakLine: true } });
+      if (big) {
+        runs.push({ text: "💪 다시 쓰기 도전", options: { fontSize: 14, bold: true, color: HEX.coral, breakLine: true } });
+        runs.push(...rich(`슬라이드를 덮고 **${big.t.replace(/`/g, "")}** 코드를 처음부터 다시 작성해 실행하세요. 다 쓴 뒤 `, { fontSize: 12, color: HEX.ink }));
+        runs.push({ text: `L${big.r[0]}–${big.r[1]}`, options: { fontSize: 11, fontFace: CODE_FONT, color: HEX.tealDark, underline: { style: "sng" }, hyperlink: { url: big.u, tooltip: big.u } } });
+        runs.push({ text: " 와 비교합니다.", options: { fontSize: 12, color: HEX.ink, breakLine: true } });
+        runs.push({ text: " ", options: { fontSize: 8, breakLine: true } });
+      }
+      runs.push(...rich("모두 체크했다면 다음 파트로 넘어갑니다. 막힌 곳은 **막혔을 때** 슬라이드를 보세요.", { fontSize: 12, color: HEX.ink }));
+      s.addText(runs, { x: px + 0.25, y: 1.45, w: pw - 0.5, h: 5.1, valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 5, objectName: on("cpr") });
+      linkBar(s, [{ label: "장 전체 코드", text: GH.script, url: GH.scriptUrl(-1) }, { label: "기록", text: "워크시트", url: GH.worksheetUrl }]);
+    },
+    stuck() {
+      R.steps({
+        title: "막혔을 때 이렇게 해결하세요", tag: { text: "도움", kind: "warn" },
+        steps: [
+          { h: "오류 메시지 읽기", t: ["마지막 줄의 **오류 이름**과 메시지 확인", "어느 줄에서 났는지 확인"] },
+          { h: "문제 해결 표", t: ["이 장의 트러블슈팅 슬라이드", L("위키: 자주 발생하는 문제", GH.trouble)] },
+          { h: "검증된 코드와 비교", t: GH.hasScript ? ["코드 패널 위 링크 → " + L(GH.key + "_slides.py", GH.scriptUrl(-1)), "오타·들여쓰기·실행 순서 확인"] : ["슬라이드 코드와 한 줄씩 비교", "실행 순서 확인"] },
+          { h: "원본으로 확인", t: GH.notebooks.length ? ["원본 노트북 " + L(GH.notebooks[0], GH.fileUrl(`${GH.mainDir}/${GH.notebooks[0]}`)) + " 실행", "같은 오류면 환경 문제"] : ["0장 환경 점검 다시 실행", "가상환경 활성화 확인"] },
+          { h: "질문하기", t: [L("Discussions", GH.discussions) + " 에 질문", "코드 오류는 " + L("실습 오류 이슈", GH.newIssue) + " (환경·오류 전문 첨부)"] },
+        ],
+        foot: "질문할 때는 ① 슬라이드 번호 ② 실행 환경(WSL/Colab) ③ 오류 메시지 전체 ④ 시도한 방법을 함께 적으면 빨리 해결됩니다.",
+      });
+    },
+    rubric() {
+      if (!goalsSlide) return;
+      const rows = goalsSlide.cards.map((c) => [c.h, (Array.isArray(c.t) ? c.t.join(" / ") : c.t), "☐", "☐", "☐"]);
+      R.table({ title: "자기 평가 루브릭", tag: { text: "자기 평가", kind: "lab" },
+        lead: "각 목표마다 도달한 단계에 체크하세요. **3단계가 아닌 항목**은 해당 파트 슬라이드와 실습을 다시 진행합니다.",
+        head: ["학습 목표", "할 수 있나요?", "1 따라 실행", "2 혼자 구현", "3 설명·변형"], colW: [2.6, W - 2 * MX - 2.6 - 4.2, 1.4, 1.4, 1.4], rows, size: rows.length > 5 ? 12 : 13,
+        note: "1 = 슬라이드 코드를 따라 실행하고 결과를 확인함 · 2 = 슬라이드를 보지 않고 다시 작성함 · 3 = 다른 사람에게 설명하거나 값을 바꿔 실험함" });
+      linkBar(created[created.length - 1], [{ label: "기록", text: GH.worksheet, url: GH.worksheetUrl }, { label: "체크", text: "학습 이슈 #" + GH.issue, url: GH.issueUrl }]);
+    },
+    finish() {
+      const items = [
+        { h: "결과 저장", links: [], t: "`my-labs/" + GH.key + "` 의 노트북·캡처·워크시트를 커밋 (`git add . && git commit -m \"" + GH.key + " 완료\"`)", icon: "1" },
+        { h: "진도 체크", links: [{ text: "학습 이슈 #" + GH.issue, url: GH.issueUrl }], t: "체크리스트의 모든 항목을 확인했는지 점검", icon: "2" },
+        { h: "자기 점검", links: [{ text: GH.worksheet, url: GH.worksheetUrl }], t: "퀴즈를 슬라이드 없이 다시 풀어 보기", icon: "3" },
+      ];
+      if (GH.bonus.length) items.push({ h: "더 해 보기 (선택)", links: GH.bonus.slice(0, 2).map((f) => ({ text: f, url: GH.treeUrl(`${GH.dir}/${f}`) })), t: "보너스 자료로 심화 실험", icon: "+" });
+      else items.push({ h: "복습", links: [{ text: "위키 장 페이지", url: GH.wiki }], t: "요약과 문제 해결 표 다시 읽기", icon: "+" });
+      if (GH.next) items.push({ h: "다음 장 준비", links: [{ text: GH.next.dir + "/GUIDE.md", url: GH.next.guideUrl }, { text: "이슈 #" + ISSUE_OF(GH.next.key), url: GH.next.issueUrl }], t: "다음 장 가이드의 학습 목표를 미리 읽기", icon: "→", hot: true });
+      else items.push({ h: "과정 완료", links: [{ text: "README", url: require("./github").REPO }], t: "학기 프로젝트: 배운 기법을 조합해 나만의 모델 만들기", icon: "★", hot: true });
+      items.push({ h: "피드백", links: [{ text: "Discussions", url: GH.discussions }], t: "슬라이드에서 헷갈린 부분을 남겨 주세요", icon: "✉" });
+      linkCards("마무리: 제출과 다음 단계", { text: "마무리", kind: "lab" }, items, "이 장을 끝냈다면 아래 순서로 마무리합니다.");
+    },
+  };
+  const ISSUE_OF = (k) => require("./github").ORDER.indexOf(k) + 1;
+
+  // 슬라이드 명세 + 자기주도 슬라이드 + GitHub 링크
+  const goalsIdx = goalsSlide ? spec.slides.indexOf(goalsSlide) : 0;
+  const sumIdx = spec.slides.findIndex((x) => x.type === "summary");
+  const scriptLink = (i) => { const r = GH.lines(i); return r ? { text: `${GH.script}#L${r[0]}-L${r[1]}`, url: GH.scriptUrl(i) } : null; };
+  const secRange = (i) => {
+    let a = Infinity, b = 0;
+    for (let j = i + 1; j < spec.slides.length && spec.slides[j].type !== "section"; j++) { const r = GH.lines(j); if (r) { a = Math.min(a, r[0]); b = Math.max(b, r[1]); } }
+    return b ? [a, b] : null;
+  };
+  let openSec = -1;
+  spec.slides.forEach((sl, i) => {
+    if ((sl.type === "section" || i === sumIdx) && openSec >= 0) { S.checkpoint(openSec, i); openSec = -1; }
+    if (sl.type === "section") openSec = i;
+    if (i === sumIdx) { S.stuck(); S.rubric(); }
     const fn = R[sl.type];
     if (!fn) throw new Error("unknown type " + sl.type);
+    created = [];
+    const isPy = (sl.lang || "py") !== "bash";
+    labelLink = null;
+    if ((sl.type === "code" || sl.type === "codeout") && isPy && GH.lines(i)) {
+      const r = GH.lines(i);
+      labelLink = { text: `${GH.script}  L${r[0]}–L${r[1]}`, url: GH.scriptUrl(i) };
+    }
     fn(sl);
+    labelLink = null;
+    const nb = GH.notebooks[0] ? { label: "원본", text: GH.notebooks[0], url: GH.fileUrl(`${GH.mainDir}/${GH.notebooks[0]}`) } : null;
+    let bar = null;
+    if (sl.type === "code" || sl.type === "codeout") {
+      bar = isPy ? [scriptLink(i) && { label: "이 코드", ...scriptLink(i) }, nb, { label: "기록", text: "워크시트", url: GH.worksheetUrl }]
+                 : [{ label: "가이드", text: GH.guide, url: GH.guideAnchor("실행 방법") }, { label: "폴더", text: GH.dir + "/", url: GH.folderUrl }];
+    } else if (sl.type === "lab") {
+      bar = [{ label: "기록", text: `워크시트 · 실습 ${sl.id}`, url: GH.ws(`실습 ${sl.id}. ${sl.title}`) }, { label: "체크", text: "학습 이슈 #" + GH.issue, url: GH.issueUrl }, nb];
+    } else if (sl.type === "fill") {
+      bar = [{ label: "기록", text: `워크시트 · 빈칸 ${sl.id}`, url: GH.ws(`빈칸 ${sl.id}. ${sl.title}`) }, scriptLink(i) && { label: "위치", ...scriptLink(i) }];
+    } else if (sl.type === "quiz") {
+      bar = [{ label: "기록", text: "워크시트 · 확인 퀴즈", url: GH.ws("확인 퀴즈") }];
+    } else if (sl.type === "trouble") {
+      bar = [{ label: "더 보기", text: "위키 · 자주 발생하는 문제", url: GH.trouble }, { label: "신고", text: "실습 오류 이슈", url: GH.newIssue }];
+    } else if (sl.type === "homework") {
+      bar = [{ label: "기록", text: "워크시트 · 과제", url: GH.ws("과제") }, GH.bonus[0] && { label: "보너스", text: GH.bonus[0], url: GH.treeUrl(`${GH.dir}/${GH.bonus[0]}`) }];
+    }
+    if (bar) created.forEach((s) => linkBar(s, bar));
+    if (sl.type === "section") {
+      const r = secRange(i);
+      const sl2 = pres._slides ? pres._slides[pres._slides.length - 1] : null;
+      if (sl2) linkBar(sl2, [r && { label: "이 파트 코드", text: `${GH.script}#L${r[0]}-L${r[1]}`, url: require("./github").blob(GH.script) + `#L${r[0]}-L${r[1]}` }, { label: "가이드", text: GH.guide, url: GH.guideUrl }], true);
+    }
+    if (i === goalsIdx) { S.howto(); S.map(); S.plan(); }
+    if (i === sumIdx) S.finish();
   });
   return pres.writeFile({ fileName: outFile }).then(() => outFile);
 }

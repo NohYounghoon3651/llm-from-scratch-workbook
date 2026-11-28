@@ -2,7 +2,7 @@
 
 > 텐서, 자동 미분, nn.Module, Dataset/DataLoader, 훈련 루프, GPU와 다중 GPU 훈련까지 본문 실습에 필요한 파이토치 기초를 다집니다
 
-교재: 부록 A (A.1~A.9) · 노트북: 080421/appendix-A/01_main-chapter-code/code-part1.ipynb, code-part2.ipynb · 소요: 4시간 · 2장 이전 또는 병행 권장
+교재: 부록 A (A.1~A.9) · 노트북: AppendixA/01_main-chapter-code/code-part1.ipynb, code-part2.ipynb · 소요: 4시간 · 2장 이전 또는 병행 권장
 
 ## 자료
 

@@ -1,7 +1,7 @@
 module.exports = {
   title: "3장 어텐션 메커니즘 구현하기", short: "3장 어텐션 메커니즘",
   slides: [
-    { type: "cover", kicker: "CHAPTER 3 · 실습 워크북", title: "어텐션 메커니즘\n구현하기", subtitle: "가중치 없는 셀프 어텐션에서 시작해 코잘 마스크와 멀티 헤드 어텐션까지, GPT의 심장을 한 단계씩 조립합니다", meta: "교재: 3장 (3.1~3.6)  |  노트북: 080421/ch03/01_main-chapter-code/ch03.ipynb  |  소요: 6시간 (3회차)", chips: ["셀프 어텐션", "Q · K · V", "스케일링", "코잘 마스크", "멀티 헤드"], hi: 1 },
+    { type: "cover", kicker: "CHAPTER 3 · 실습 워크북", title: "어텐션 메커니즘\n구현하기", subtitle: "가중치 없는 셀프 어텐션에서 시작해 코잘 마스크와 멀티 헤드 어텐션까지, GPT의 심장을 한 단계씩 조립합니다", meta: "교재: 3장 (3.1~3.6)  |  노트북: Chapter03/01_main-chapter-code/ch03.ipynb  |  소요: 6시간 (3회차)", chips: ["셀프 어텐션", "Q · K · V", "스케일링", "코잘 마스크", "멀티 헤드"], hi: 1 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "어텐션 직관", t: "RNN 인코더-디코더의 한계와 어텐션이 그것을 해결하는 방식을 설명한다" },
       { h: "셀프 어텐션 계산", t: "점곱 → 소프트맥스 → 가중합 3단계로 **문맥 벡터**를 손과 코드로 계산한다" },

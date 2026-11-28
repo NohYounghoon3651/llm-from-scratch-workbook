@@ -6,7 +6,7 @@ module.exports = {
     { type: "cards", title: "이 장에서 완성할 것", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "로컬 환경 (기본)", t: ["Windows + **WSL2 Ubuntu 24.04**", "uv로 만든 파이썬 가상환경", "VS Code 또는 JupyterLab에서 노트북 실행"] },
       { h: "클라우드 환경 (대안)", t: ["Google **Colab** 무료 GPU(T4)", "설치 없이 브라우저에서 실행", "GPU 없는 노트북 PC 학생 권장"] },
-      { h: "예제 코드 저장소", t: ["길벗 저장소 `gilbutITbook/080421` 복제", "장별 폴더 구조 이해", "내 실습 폴더 `my-labs/` 분리"] },
+      { h: "워크북 저장소", t: ["`NohYounghoon3651/llm-from-scratch-workbook` 복제 (길벗 예제 + 워크북)", "장별 폴더·GUIDE·워크시트 구조 이해", "내 실습 폴더 `my-labs/` 분리"] },
       { h: "검증과 제출", t: ["`python_environment_check.py` 통과", "GPU 인식 여부 확인", "점검 결과 캡처 1장 제출"] },
     ] },
     { type: "table", title: "어떤 환경을 쓸까? 의사결정 표", lead: "두 환경 모두 이 과목의 모든 본문 코드를 실행할 수 있습니다. 7장(355M 모델 미세 튜닝)만 GPU를 강력히 권장합니다.",
@@ -122,29 +122,33 @@ $ python3 -m venv .venv && source .venv/bin/activate`, points: [
       "편의 설정: `echo 'source ~/llm/.venv/bin/activate' >> ~/.bashrc`",
       "가상환경 폴더 `.venv` 는 git에 올리지 않습니다 (`.gitignore`)",
     ] },
-    { type: "code", lang: "bash", title: "B-2. 예제 코드 저장소 복제와 폴더 구조", code:
+    { type: "code", lang: "bash", title: "B-2. 워크북 저장소 복제와 폴더 구조", code:
 `(.venv) $ cd ~/llm
 
-# 번역서 예제 코드 (길벗) - 한국어 주석
+# 이 과목의 워크북 저장소 (길벗 예제 코드 + 가이드·워크시트·검증 도구)
+(.venv) $ git clone https://github.com/NohYounghoon3651/llm-from-scratch-workbook.git
+
+# (선택) 원본 저장소들 - 비교·보너스 자료용
 (.venv) $ git clone https://github.com/gilbutITbook/080421.git
-
-# (선택) 옮긴이 저장소 - 업데이트가 빠름, 코랩 링크 포함
-(.venv) $ git clone https://github.com/rickiepark/llm-from-scratch.git
-
-# (선택) 원저자 저장소 - 영어, 보너스 자료 최다
 (.venv) $ git clone --depth 1 https://github.com/rasbt/LLMs-from-scratch.git
 
-# 내 실습 전용 폴더 (원본은 수정하지 않기!)
+# 내 실습 전용 폴더 (저장소 파일은 수정하지 않기!)
 (.venv) $ mkdir -p my-labs && ls
-080421  llm-from-scratch  LLMs-from-scratch  my-labs
+080421  LLMs-from-scratch  llm-from-scratch-workbook  my-labs
 
-(.venv) $ ls 080421
-LICENSE  README.md  appendix-A  appendix-D  appendix-E
-ch02  ch03  ch04  ch05  ch06  ch07  setup`, points: [
-      "각 장 폴더의 `01_main-chapter-code/` = 책 본문 코드",
+(.venv) $ ls llm-from-scratch-workbook
+AppendixA  AppendixD  AppendixE  Chapter00 ... Chapter07
+CONTRIBUTING.md  LICENSE  NOTICE.md  PATCHES.md  README.md
+docs  instructor  requirements.txt  tools  workbook
+
+(.venv) $ ls llm-from-scratch-workbook/Chapter02
+01_main-chapter-code  02_bonus_bytepair-encoder  ...
+GUIDE.md  README.md  workbook`, points: [
+      "`ChapterXX/01_main-chapter-code/` = 책 본문 코드 (길벗 예제)",
       "`02_`, `03_` … 폴더 = 책에 없는 **보너스 자료**",
-      "`exercise-solutions.ipynb` = 연습문제 해답",
-      "실습은 원본 노트북을 `my-labs/chXX/` 로 **복사한 뒤** 진행하면 `git pull` 충돌이 없습니다",
+      "`ChapterXX/GUIDE.md` = 장별 학습 가이드, `ChapterXX/workbook/chXX_slides.py` = 이 슬라이드의 코드 전체",
+      "`workbook/chXX-워크시트.md` = 실습·빈칸·퀴즈 기록지",
+      "실습은 노트북을 `my-labs/chXX/` 로 **복사한 뒤** 진행하면 `git pull` 충돌이 없습니다",
     ] },
     { type: "code", lang: "bash", title: "B-3. 필수 패키지 설치", desc: "아래 내용으로 `~/llm/requirements.txt` 파일을 만든 뒤 한 번에 설치합니다.", code:
 `(.venv) $ cat > requirements.txt << 'EOF'
@@ -168,11 +172,9 @@ EOF
       "uv가 없다면 `pip install -r requirements.txt`",
       "설치 중 네트워크 오류가 나면 같은 명령을 다시 실행하면 이어서 설치됩니다",
     ] },
-    { type: "code", lang: "bash", title: "B-4. 환경 점검 스크립트 실행", desc: "저장소의 `setup/02_installing-python-libraries/python_environment_check.py` 로 버전을 자동 점검합니다.", code:
-`# 점검 스크립트는 저장소 루트의 requirements.txt 를 읽음
-# → 길벗 저장소(080421)에는 이 파일이 없으므로 B-3에서 만든 파일을 복사
-(.venv) $ cp ~/llm/requirements.txt ~/llm/080421/
-(.venv) $ cd ~/llm/080421/setup/02_installing-python-libraries
+    { type: "code", lang: "bash", title: "B-4. 환경 점검 스크립트 실행", desc: "저장소의 `Chapter00/setup/02_installing-python-libraries/python_environment_check.py` 로 버전을 자동 점검합니다.", code:
+`# 점검 스크립트는 저장소 루트의 requirements.txt 를 읽음 (워크북 저장소에 포함)
+(.venv) $ cd ~/llm/llm-from-scratch-workbook/Chapter00/setup/02_installing-python-libraries
 (.venv) $ python python_environment_check.py
 [OK] Your Python version is 3.12.x
 [OK] torch 2.x.x
@@ -193,7 +195,7 @@ x = torch.rand(3, 3)
 print("행렬곱 테스트:", (x @ x).shape)
 EOF`, points: [
       "모든 줄이 `[OK]` 이면 통과, `[FAIL]` 이 있으면 해당 패키지를 다시 설치",
-      "복사하지 않으면 `FileNotFoundError: ... requirements.txt` 로 멈춥니다 (원저자 저장소에는 파일이 있어 바로 실행됨)",
+      "길벗 원본 저장소(080421)에서 실행하면 `requirements.txt` 가 없어 `FileNotFoundError` 가 납니다 → 워크북 저장소에서 실행 (PATCHES.md 2번)",
       "`CUDA 사용 가능: False` 는 GPU 없는 PC에서 정상입니다",
       "출력 전체를 캡처 → **제출물**",
     ] },
@@ -218,9 +220,33 @@ EOF`, points: [
       "JupyterLab 종료: 터미널에서 `Ctrl + C` 두 번",
     ] },
 
+    { type: "code", lang: "bash", title: "B-6. 내 실습 기록 저장소 만들기 (GitHub)", desc: "`my-labs` 를 내 GitHub 비공개 저장소로 관리하면 어느 PC·Colab에서든 이어서 공부하고 진도를 남길 수 있습니다.", code:
+`# 1) GitHub CLI 설치와 로그인 (한 번만)
+$ sudo apt install -y gh
+$ gh auth login          # GitHub.com → HTTPS → 브라우저로 로그인
+
+# 2) my-labs 를 git 저장소로 만들기
+$ cd ~/llm/my-labs
+$ git init -b main
+$ printf '%s\\n' .ipynb_checkpoints/ '*.pth' '*.pt' gpt2/ __pycache__/ > .gitignore
+$ git add . && git commit -m "0장: 실습 환경 구성"
+
+# 3) 내 계정에 비공개 저장소로 올리기
+$ gh repo create my-llm-labs --private --source . --push
+
+# 4) 매 실습이 끝날 때마다
+$ git add . && git commit -m "2장 실습 2-1 완료" && git push
+
+# 5) 워크북 저장소 업데이트 받기 (실습 전 매번)
+$ cd ~/llm/llm-from-scratch-workbook && git pull`, points: [
+      "**모델 가중치(.pth, gpt2/)는 커밋하지 않습니다** — 수백 MB~GB라 GitHub에 올라가지 않음",
+      "워크시트(`workbook/chXX-워크시트.md`)를 `my-labs/chXX/` 로 복사해 답을 적고 함께 커밋",
+      "학습 이슈의 체크리스트를 내 저장소 이슈로 복사해 두면 진도표로 쓸 수 있습니다",
+      "Colab에서는 드라이브에 저장한 뒤 노트북만 내려받아 커밋",
+    ] },
     { type: "section", num: "C", title: "Google Colab 환경", desc: "설치 없이 브라우저에서 실습합니다. 무료 GPU를 쓸 수 있지만 세션이 끝나면 파일이 사라지므로 드라이브 연결이 필수입니다." },
     { type: "steps", title: "Colab에서 장별 노트북 열기", steps: [
-      { h: "노트북 열기", t: ["옮긴이 저장소 각 노트북 상단의 **Open in Colab** 배지 클릭", "또는 colab.research.google.com → GitHub 탭에 저장소 주소 입력"] },
+      { h: "노트북 열기", t: ["GitHub 노트북 주소의 **github.com** 을 **colab.research.google.com/github** 로 바꿔 열기", "[예: 5장 노트북](https://colab.research.google.com/github/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter05/01_main-chapter-code/ch05.ipynb)"] },
       { h: "사본 저장", t: ["파일 → **드라이브에 사본 저장**", "내 드라이브의 Colab Notebooks에 저장됨"] },
       { h: "GPU 켜기", t: ["런타임 → 런타임 유형 변경", "하드웨어 가속기 **T4 GPU**"] },
       { h: "의존 파일 준비", t: ["노트북 안의 `!wget ... previous_chapters.py` 셀 실행", "`!pip install tiktoken` 등"] },
@@ -282,7 +308,7 @@ GPU : 0.31 ms
 # 수치는 장비마다 다릅니다
 # (예: 노트북 CPU vs RTX 계열 GPU)`, check: "GPU는 연산을 비동기로 실행하므로 `torch.cuda.synchronize()` 없이 재면 실제보다 훨씬 빠르게 측정됩니다. 왜 그런지 마크다운 셀에 한 줄로 설명해 보세요." },
     { type: "lab", id: "0-2", title: "저장소 탐색 미션", goal: "앞으로 사용할 예제 코드의 위치와 역할을 스스로 찾을 수 있다",
-      steps: ["`080421/` 의 장별 폴더를 열어 `01_main-chapter-code` 안 파일 목록을 확인", "각 장에서 **본문 노트북**, **해답 노트북**, **.py 모듈** 파일명을 표로 정리", "ch05 폴더의 보너스 폴더 이름을 모두 적고, 가장 흥미로운 것 1개 선택", "`git log --oneline | head -5` 로 최근 변경 이력 확인", "`git pull` 로 최신 코드 받기 (실습 전 매번)"],
+      steps: ["`llm-from-scratch-workbook/` 의 장별 폴더(`ChapterXX`, `AppendixX`)를 열어 `01_main-chapter-code` 안 파일 목록을 확인", "각 장에서 **본문 노트북**, **해답 노트북**, **.py 모듈** 파일명을 표로 정리", "`Chapter05` 폴더의 보너스 폴더 이름을 모두 적고, 가장 흥미로운 것 1개 선택", "`git log --oneline | head -5` 로 최근 변경 이력 확인", "`git pull` 로 최신 코드 받기 (실습 전 매번)"],
       check: ["장별 파일 표 완성 (2~7장, 부록 A·D·E)", "보너스 자료 1개 선택 이유 작성", "원본 폴더를 직접 수정하지 않았음 (`git status` 가 clean)"],
       submit: "마크다운 표 (`repo_map.md`)",
       answer: "기대 답: ch02~ch07 각각 chXX.ipynb, exercise-solutions.ipynb, previous_chapters.py(ch04부터), gpt_download.py(ch05~07), ch05: gpt_train.py/gpt_generate.py, ch06: gpt_class_finetune.py, ch07: gpt_instruction_finetuning.py, ollama_evaluate.py. 부록 A: code-part1/2.ipynb, DDP-script.py." },

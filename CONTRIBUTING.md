@@ -37,7 +37,8 @@
 
 ```bash
 cd tools/slides && npm install          # 최초 1회 (pptxgenjs 패치 자동 적용)
-node build.js ch03                       # build/ch03.pptx 생성 (인자 없으면 전체)
+node build.js ch03                       # build/ch03.pptx 강사용 (인자 없으면 전체)
+node build.js --student ch03             # build/ch03-student.pptx 학생용 (정답 노트 없음)
 cd ../.. && node tools/docs/gen.js       # 가이드·워크시트·정답·위키 다시 생성
 node tools/verify/extract.js && python tools/verify/run_slides.py ch03   # 코드 검증
 ```

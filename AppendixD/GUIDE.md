@@ -2,7 +2,7 @@
 
 > 학습률 웜업, 코사인 감쇠, 그레이디언트 클리핑으로 5장의 훈련 루프를 실전 LLM 훈련에 가깝게 개선합니다
 
-교재: 부록 D (D.1~D.4) · 노트북: 080421/appendix-D/01_main-chapter-code/appendix-D.ipynb · 소요: 3시간 · 선수: 5장
+교재: 부록 D (D.1~D.4) · 노트북: AppendixD/01_main-chapter-code/appendix-D.ipynb · 소요: 3시간 · 선수: 5장
 
 ## 자료
 

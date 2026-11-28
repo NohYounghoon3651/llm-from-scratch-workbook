@@ -1,7 +1,7 @@
 module.exports = {
   title: "부록 D 훈련 루프에 부가 기능 추가하기", short: "부록 D 훈련 루프 개선",
   slides: [
-    { type: "cover", kicker: "APPENDIX D · 실습 워크북", title: "훈련 루프에\n부가 기능 추가하기", subtitle: "학습률 웜업, 코사인 감쇠, 그레이디언트 클리핑으로 5장의 훈련 루프를 실전 LLM 훈련에 가깝게 개선합니다", meta: "교재: 부록 D (D.1~D.4)  |  노트북: 080421/appendix-D/01_main-chapter-code/appendix-D.ipynb  |  소요: 3시간  |  선수: 5장", chips: ["웜업", "코사인 감쇠", "클리핑", "train_model", "스케줄러"], hi: 0 },
+    { type: "cover", kicker: "APPENDIX D · 실습 워크북", title: "훈련 루프에\n부가 기능 추가하기", subtitle: "학습률 웜업, 코사인 감쇠, 그레이디언트 클리핑으로 5장의 훈련 루프를 실전 LLM 훈련에 가깝게 개선합니다", meta: "교재: 부록 D (D.1~D.4)  |  노트북: AppendixD/01_main-chapter-code/appendix-D.ipynb  |  소요: 3시간  |  선수: 5장", chips: ["웜업", "코사인 감쇠", "클리핑", "train_model", "스케줄러"], hi: 0 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "학습률 웜업", t: "초기 몇 스텝 동안 학습률을 선형으로 올리는 이유와 구현을 이해한다" },
       { h: "코사인 감쇠", t: "웜업 이후 학습률을 코사인 곡선으로 줄여 안정적으로 수렴시킨다" },

@@ -1,7 +1,7 @@
 module.exports = {
   title: "2장 텍스트 데이터 다루기", short: "2장 텍스트 데이터 다루기",
   slides: [
-    { type: "cover", kicker: "CHAPTER 2 · 실습 워크북", title: "텍스트 데이터\n다루기", subtitle: "텍스트 → 토큰 → 토큰 ID → 입력-타깃 쌍 → 임베딩 벡터로 이어지는 데이터 파이프라인을 직접 구현합니다", meta: "교재: 2장 (2.1~2.8)  |  노트북: 080421/ch02/01_main-chapter-code/ch02.ipynb  |  소요: 4시간 (2회차)", chips: ["토큰화", "토큰 ID", "BPE", "슬라이딩 윈도", "임베딩"], hi: 0 },
+    { type: "cover", kicker: "CHAPTER 2 · 실습 워크북", title: "텍스트 데이터\n다루기", subtitle: "텍스트 → 토큰 → 토큰 ID → 입력-타깃 쌍 → 임베딩 벡터로 이어지는 데이터 파이프라인을 직접 구현합니다", meta: "교재: 2장 (2.1~2.8)  |  노트북: Chapter02/01_main-chapter-code/ch02.ipynb  |  소요: 4시간 (2회차)", chips: ["토큰화", "토큰 ID", "BPE", "슬라이딩 윈도", "임베딩"], hi: 0 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "토크나이저 구현", t: "정규식으로 텍스트를 쪼개고 어휘사전으로 **인코드/디코드**하는 클래스를 만든다" },
       { h: "BPE 이해", t: "GPT-2의 **바이트 페어 인코딩**이 모르는 단어를 처리하는 방식을 설명한다" },
@@ -19,11 +19,11 @@ module.exports = {
 `# 로컬 (WSL2)
 $ source ~/llm/.venv/bin/activate
 (.venv) $ mkdir -p ~/llm/my-labs/ch02 && cd ~/llm/my-labs/ch02
-(.venv) $ cp ~/llm/080421/ch02/01_main-chapter-code/ch02.ipynb .
-(.venv) $ cp ~/llm/080421/ch02/01_main-chapter-code/the-verdict.txt .
+(.venv) $ cp ~/llm/llm-from-scratch-workbook/Chapter02/01_main-chapter-code/ch02.ipynb .
+(.venv) $ cp ~/llm/llm-from-scratch-workbook/Chapter02/01_main-chapter-code/the-verdict.txt .
 (.venv) $ code .        # 또는 jupyter lab
 
-# Colab: 옮긴이 저장소 ch02.ipynb 의 'Open in Colab' 클릭
+# Colab: colab.research.google.com/github/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter02/01_main-chapter-code/ch02.ipynb
 #  → 노트북 안의 다운로드 셀이 the-verdict.txt 를 자동으로 받아 줌`, points: [
       "원본을 복사해서 실습하므로 저장소는 깨끗하게 유지됩니다",
       "`the-verdict.txt` 는 이디스 워튼의 단편 소설(퍼블릭 도메인)입니다",

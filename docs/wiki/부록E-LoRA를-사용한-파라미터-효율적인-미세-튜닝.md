@@ -2,7 +2,7 @@
 
 > 사전 훈련 가중치는 얼리고 작은 저랭크 행렬만 학습하는 LoRA를 직접 구현해 6장 스팸 분류기를 다시 미세 튜닝합니다
 
-교재: 부록 E (E.1~E.4) · 노트북: 080421/appendix-E/01_main-chapter-code/appendix-E.ipynb · 소요: 3시간 · 선수: 6장
+교재: 부록 E (E.1~E.4) · 노트북: AppendixE/01_main-chapter-code/appendix-E.ipynb · 소요: 3시간 · 선수: 6장
 
 ## 자료
 

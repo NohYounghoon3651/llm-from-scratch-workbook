@@ -1,7 +1,7 @@
 module.exports = {
   title: "6장 텍스트 분류를 위한 미세 튜닝", short: "6장 분류 미세 튜닝",
   slides: [
-    { type: "cover", kicker: "CHAPTER 6 · 실습 워크북", title: "텍스트 분류를 위한\n미세 튜닝", subtitle: "사전 훈련된 GPT-2에 분류 헤드를 달아 SMS 스팸 분류기로 미세 튜닝하고, 정확도 95% 이상을 달성합니다", meta: "교재: 6장 (6.1~6.8)  |  노트북: 080421/ch06/01_main-chapter-code/ch06.ipynb  |  소요: 6시간 (3회차)  |  GPU 1분 / CPU 약 10~20분", chips: ["데이터셋", "패딩", "분류 헤드", "정확도", "스팸 분류기"], hi: 2 },
+    { type: "cover", kicker: "CHAPTER 6 · 실습 워크북", title: "텍스트 분류를 위한\n미세 튜닝", subtitle: "사전 훈련된 GPT-2에 분류 헤드를 달아 SMS 스팸 분류기로 미세 튜닝하고, 정확도 95% 이상을 달성합니다", meta: "교재: 6장 (6.1~6.8)  |  노트북: Chapter06/01_main-chapter-code/ch06.ipynb  |  소요: 6시간 (3회차)  |  GPU 1분 / CPU 약 10~20분", chips: ["데이터셋", "패딩", "분류 헤드", "정확도", "스팸 분류기"], hi: 2 },
     { type: "cards", title: "학습 목표", tag: { text: "목표", kind: "concept" }, cards: [
       { h: "데이터 준비", t: "불균형 데이터를 균형 맞추고, 훈련·검증·테스트로 분할하고, **패딩**으로 길이를 맞춘다" },
       { h: "모델 개조", t: "출력층을 50,257 → **2개 클래스**로 바꾸고 일부 층만 학습하도록 동결한다" },
@@ -22,7 +22,7 @@ module.exports = {
     ] },
     { type: "code", lang: "bash", title: "실습 준비", code:
 `(.venv) $ mkdir -p ~/llm/my-labs/ch06 && cd ~/llm/my-labs/ch06
-(.venv) $ SRC=~/llm/080421/ch06/01_main-chapter-code
+(.venv) $ SRC=~/llm/llm-from-scratch-workbook/Chapter06/01_main-chapter-code
 (.venv) $ cp $SRC/ch06.ipynb $SRC/previous_chapters.py $SRC/gpt_download.py .
 
 # 5장에서 받은 GPT-2 124M 가중치 재사용 (다시 받지 않도록)

@@ -86,7 +86,8 @@ jupyter lab
 - **강사용**: `instructor/answers/` 에 실습·빈칸·퀴즈 정답과 해설이 있습니다.
   > 저장소가 공개 상태이면 학생도 `instructor/` 를 볼 수 있습니다. 정답을 숨기려면 저장소를 비공개로 두거나 `instructor/` 를 별도 비공개 저장소로 옮기세요.
 - **진도 관리**: 장별 학습 이슈(라벨 `학습`, `chXX`)에 실습 체크리스트가 있습니다. 학생은 저장소를 포크해 자기 이슈로 진도를 관리할 수 있습니다.
-- **슬라이드 수정**: `tools/slides/decks/*.js` 를 고친 뒤 `cd tools/slides && npm install && node build.js ch02` 로 다시 빌드합니다. 가이드·워크시트·정답은 `node tools/docs/gen.js` 로 다시 생성합니다.
+- **슬라이드 빌드**: `cd tools/slides && npm install && node build.js` (강사용, 정답 노트 포함) / `node build.js --student` (학생용). 슬라이드의 모든 코드 패널·실습·체크포인트에는 이 저장소의 해당 파일과 줄 번호로 가는 링크가 들어 있어, 학생이 슬라이드만 보고 혼자 진행할 수 있습니다.
+- **슬라이드 수정**: `tools/slides/decks/*.js` 를 고친 뒤 `node tools/docs/gen.js` 로 스크립트·줄 번호 지도(`tools/slides/linemap.json`)를 먼저 갱신하고 다시 빌드합니다. 가이드·워크시트·정답은 `node tools/docs/gen.js` 로 다시 생성합니다.
 
 ## 검증
 

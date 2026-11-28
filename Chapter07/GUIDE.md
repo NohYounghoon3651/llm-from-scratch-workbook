@@ -2,7 +2,7 @@
 
 > 지시-응답 데이터 1,100개로 GPT-2 medium(355M)을 지도 미세 튜닝하고, 응답을 추출해 Llama 3로 자동 채점합니다
 
-교재: 7장 (7.1~7.9) · 노트북: 080421/ch07/01_main-chapter-code/ch07.ipynb · 소요: 8시간 (4회차) · GPU 강력 권장 (Colab T4)
+교재: 7장 (7.1~7.9) · 노트북: Chapter07/01_main-chapter-code/ch07.ipynb · 소요: 8시간 (4회차) · GPU 강력 권장 (Colab T4)
 
 ## 자료
 
