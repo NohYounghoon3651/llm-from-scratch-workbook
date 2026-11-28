@@ -37,7 +37,7 @@ for (const [name, color, description] of LABELS) {
 }
 const ms = {};
 for (const [title, description] of Object.entries(MILESTONES)) {
-  try { ms[title] = api("POST", "milestones", { title, description }).match(/"number":(\d+)/)?.[1] || "1"; }
+  try { ms[title] = DRY ? "1" : JSON.parse(api("POST", "milestones", { title, description })).number; }
   catch { ms[title] = gh(["api", `repos/${REPO}/milestones`, "--jq", `.[] | select(.title=="${title}") | .number`]); }
 }
 const B = `https://github.com/${REPO}/blob/main`;
@@ -58,6 +58,8 @@ for (const [key, dir, label, stage] of DECKS) {
     labs.length ? "### 개인 실습\n" + labs.map((l) => `- [ ] 실습 ${l.id}. ${l.title}${l.submit ? ` — 제출: ${l.submit}` : ""}`).join("\n") : "",
     "", "막히는 곳은 이 이슈에 댓글로 남기거나 [실습 오류 이슈](../../issues/new/choose)를 만들어 주세요.",
   ].filter((x) => x !== "").join("\n");
-  gh(["issue", "create", "-R", REPO, "-t", `📚 ${d.title}`, "-l", `학습,${label}`, "-m", stage, "-F", "-"], body);
+  // GraphQL 없이 REST API 로 생성
+  gh(["api", "-X", "POST", `repos/${REPO}/issues`, "--input", "-"],
+    JSON.stringify({ title: `📚 ${d.title}`, body, labels: ["학습", label], milestone: Number(ms[stage]) }));
 }
 console.log("done");
