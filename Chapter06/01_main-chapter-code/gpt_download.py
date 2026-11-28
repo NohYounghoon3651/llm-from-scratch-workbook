@@ -10,6 +10,8 @@ import urllib.request
 # import requests
 import json
 import numpy as np
+# [워크북 패치] 최신 TensorFlow·PyTorch 조합의 LLVM 충돌 방지: 텐서플로보다 먼저 로드 (PATCHES.md 참고)
+import torch._dynamo  # noqa: F401
 import tensorflow as tf
 from tqdm import tqdm
 

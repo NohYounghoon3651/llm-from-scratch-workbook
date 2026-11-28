@@ -17,6 +17,10 @@ import tiktoken
 import torch
 from torch.utils.data import Dataset, DataLoader
 
+# [워크북 패치] 최신 TensorFlow·PyTorch 조합의 LLVM 충돌 방지: 텐서플로보다 먼저 로드 (PATCHES.md 참고)
+
+import torch._dynamo  # noqa: F401
+
 from gpt_download import download_and_load_gpt2
 from previous_chapters import GPTModel, load_weights_into_gpt
 
