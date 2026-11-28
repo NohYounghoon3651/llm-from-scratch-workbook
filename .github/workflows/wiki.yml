@@ -1,0 +1,30 @@
+name: Publish wiki
+
+# docs/wiki 를 GitHub 위키로 게시합니다.
+# 처음 한 번은 저장소의 Wiki 탭에서 아무 페이지나 만들어 위키를 초기화해야 합니다.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/wiki/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push to wiki
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          rsync -a --delete --exclude .git docs/wiki/ wiki/
+          cd wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "변경 없음" && exit 0
+          git commit -m "📝 docs: 위키 동기화 (${GITHUB_SHA::7})"
+          git push

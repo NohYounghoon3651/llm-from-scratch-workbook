@@ -1,0 +1,10 @@
+# 워크북 실습 패키지 (0장 B-3 슬라이드와 동일, 2026-11 검증: Python 3.12 · torch 2.15 · tensorflow 2.21)
+torch>=2.3.0          # 딥러닝 프레임워크
+jupyterlab>=4.0       # 노트북 실행 환경
+tiktoken>=0.5.1       # GPT-2 BPE 토크나이저 (2장~)
+matplotlib>=3.7.1     # 그래프 (4장~)
+numpy>=1.26           # 수치 계산
+pandas>=2.2.1         # 데이터셋 로딩 (6장)
+tqdm>=4.66.1          # 진행 표시줄 (5장~)
+tensorflow>=2.18.0    # OpenAI GPT-2 가중치 파일 읽기 (5~7장)
+psutil>=5.9.5         # Ollama 실행 확인 (7장)

@@ -1,0 +1,39 @@
+name: 🐛 실습 오류
+description: 슬라이드나 예제 코드를 실행하다 오류가 났을 때
+labels: ["버그"]
+body:
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: 장
+      options: [0장, 1장, 2장, 3장, 4장, 5장, 6장, 7장, 부록 A, 부록 D, 부록 E]
+    validations: { required: true }
+  - type: input
+    id: slide
+    attributes:
+      label: 슬라이드 번호 또는 제목
+      placeholder: "예: 23쪽, 5.2 훈련 루프"
+    validations: { required: true }
+  - type: dropdown
+    id: env
+    attributes:
+      label: 실행 환경
+      options: [WSL2 Ubuntu, Colab, Codespaces, macOS, 기타]
+    validations: { required: true }
+  - type: textarea
+    id: versions
+    attributes:
+      label: 버전
+      description: "`python -c \"import sys, torch; print(sys.version, torch.__version__)\"` 결과"
+      render: text
+  - type: textarea
+    id: error
+    attributes:
+      label: 오류 메시지 전체
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: tried
+    attributes:
+      label: 시도한 해결 방법
+      description: 위키의 '자주 발생하는 문제'를 확인했나요?

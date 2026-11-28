@@ -1,0 +1,16 @@
+name: ❓ 개념 질문
+description: 슬라이드 내용이나 실습 개념에 대한 질문
+labels: ["질문"]
+body:
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: 장
+      options: [0장, 1장, 2장, 3장, 4장, 5장, 6장, 7장, 부록 A, 부록 D, 부록 E]
+    validations: { required: true }
+  - type: textarea
+    id: question
+    attributes:
+      label: 질문
+      description: 어떤 부분이 이해되지 않는지, 어디까지 이해했는지 적어 주세요.
+    validations: { required: true }

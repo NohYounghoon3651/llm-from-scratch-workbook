@@ -1,0 +1,1 @@
+[저장소](https://github.com/NohYounghoon3651/llm-from-scratch-workbook) · [슬라이드 다운로드](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/releases/latest) · [질문하기](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/discussions) · 예제 코드 Apache-2.0 (길벗 080421 / rasbt/LLMs-from-scratch)

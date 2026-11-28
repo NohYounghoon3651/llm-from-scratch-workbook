@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 토론 (Discussions)
+    url: https://github.com/NohYounghoon3651/llm-from-scratch-workbook/discussions
+    about: 실습 결과 공유, 프로젝트 아이디어, 자유 질문
+  - name: 📚 위키
+    url: https://github.com/NohYounghoon3651/llm-from-scratch-workbook/wiki
+    about: 장별 학습 가이드와 자주 발생하는 문제

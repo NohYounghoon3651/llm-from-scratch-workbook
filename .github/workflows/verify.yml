@@ -1,0 +1,72 @@
+name: Verify slide code
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ["tools/**", "requirements.txt", ".github/workflows/verify.yml"]
+  pull_request:
+    branches: [main, develop]
+    paths: ["tools/**", "requirements.txt"]
+  workflow_dispatch:
+    inputs:
+      heavy:
+        description: "5~7장·부록 D·E 까지 실행 (GPT-2 가중치 다운로드, 약 1~2시간)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 18 1 * *"   # 매월 2일 03:17 KST: 최신 패키지로 전체 점검
+
+permissions:
+  contents: read
+
+jobs:
+  light:
+    name: ${{ matrix.deck }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deck: [ch01, ch02, ch03, ch04, appA]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - run: node tools/verify/extract.js
+      - run: python tools/verify/run_slides.py ${{ matrix.deck }}
+      - name: Lab answers
+        if: matrix.deck == 'ch04'
+        run: python tools/verify/lab_checks.py
+
+  heavy:
+    name: ${{ matrix.deck }} (quick)
+    if: github.event_name == 'schedule' || inputs.heavy
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        deck: [ch05, ch06, ch07, appD, appE]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Mock Ollama (7장 채점 API 형식 검사용)
+        if: matrix.deck == 'ch07'
+        run: |
+          cp "$(readlink -f "$(which python)")" /tmp/ollama
+          nohup /tmp/ollama tools/verify/mock_ollama.py > /dev/null 2>&1 &
+          sleep 2 && curl -s localhost:11434/api/tags
+      - run: node tools/verify/extract.js
+      - run: python tools/verify/run_slides.py ${{ matrix.deck }} --quick
