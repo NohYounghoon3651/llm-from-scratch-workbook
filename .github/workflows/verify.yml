@@ -28,7 +28,7 @@ jobs:
       matrix:
         deck: [ch01, ch02, ch03, ch04, appA]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
@@ -53,7 +53,7 @@ jobs:
       matrix:
         deck: [ch05, ch06, ch07, appD, appE]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
