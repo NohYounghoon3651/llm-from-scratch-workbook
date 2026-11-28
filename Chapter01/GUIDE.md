@@ -8,7 +8,6 @@
 
 | 자료 | 위치 |
 |---|---|
-| 슬라이드 (학생용) | [slides/Chapter01-slides.pptx](slides/Chapter01-slides.pptx) · [PDF](slides/Chapter01-slides.pdf) |
 | 슬라이드 코드 스크립트 | [workbook/ch01_slides.py](workbook/ch01_slides.py) |
 | 워크시트 | [../workbook/ch01-워크시트.md](../workbook/ch01-워크시트.md) |
 

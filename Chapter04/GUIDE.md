@@ -8,7 +8,6 @@
 
 | 자료 | 위치 |
 |---|---|
-| 슬라이드 (학생용) | [slides/Chapter04-slides.pptx](slides/Chapter04-slides.pptx) · [PDF](slides/Chapter04-slides.pdf) |
 | 슬라이드 코드 스크립트 | [workbook/ch04_slides.py](workbook/ch04_slides.py) |
 | 워크시트 | [../workbook/ch04-워크시트.md](../workbook/ch04-워크시트.md) |
 | 원본 예제 코드 (길벗) | [01_main-chapter-code](01_main-chapter-code) |

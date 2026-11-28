@@ -174,3 +174,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# 슬라이드 배포본(pptx·pdf)은 저장소에 올리지 않음: tools/slides 에서 빌드
+*.pptx
+*.pdf

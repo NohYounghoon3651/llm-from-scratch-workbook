@@ -6,12 +6,10 @@ on:
     paths: ["tools/slides/**", "tools/docs/**", ".github/workflows/slides.yml"]
   pull_request:
     paths: ["tools/slides/**", "tools/docs/**"]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -28,13 +26,3 @@ jobs:
           node tools/docs/gen.js
           git diff --exit-code -- '*/GUIDE.md' workbook instructor/answers docs/wiki \
             || (echo "::error::덱 명세와 생성 문서가 다릅니다. node tools/docs/gen.js 를 실행해 커밋하세요." && exit 1)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: slides-pptx
-          path: tools/slides/build/*.pptx
-      - name: Attach slides to release
-        if: github.event_name == 'release'
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          zip -j slides-student.zip */slides/*-slides.pptx */slides/*-slides.pdf
-          gh release upload "${{ github.event.release.tag_name }}" slides-student.zip --clobber

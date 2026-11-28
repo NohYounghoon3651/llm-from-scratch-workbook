@@ -42,7 +42,7 @@ cd ../.. && node tools/docs/gen.js       # 가이드·워크시트·정답·위�
 node tools/verify/extract.js && python tools/verify/run_slides.py ch03   # 코드 검증
 ```
 
-학생용·강사용 슬라이드 배포본(`ChapterXX/slides`, `instructor/slides`)은 릴리스할 때 강사가 갱신합니다.
+빌드한 pptx·pdf 는 저장소에 커밋하지 않습니다(`.gitignore`).
 
 ## PR 체크리스트
 

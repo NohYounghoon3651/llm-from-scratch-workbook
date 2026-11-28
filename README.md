@@ -1,6 +1,8 @@
 # 밑바닥부터 만들면서 배우는 LLM — 실습 워크북
 
-> **컴퓨터공학부 4학년 강의용 장별 실습 워크북**: 슬라이드 11개(353장), 개인 실습 44개, 빈칸 채우기, 확인 퀴즈, 과제
+> **컴퓨터공학부 4학년 강의용 장별 실습 워크북**: 슬라이드 명세 11개(353장), 개인 실습 44개, 빈칸 채우기, 확인 퀴즈, 과제
+>
+> 슬라이드 파일(pptx·pdf)은 저장소에 올리지 않습니다. 강의 자료는 강사가 직접 배포하며, 필요하면 `tools/slides` 에서 빌드할 수 있습니다.
 >
 > [![Verify slide code](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/actions/workflows/verify.yml/badge.svg)](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/actions/workflows/verify.yml)
 > [![Build slides](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/actions/workflows/slides.yml/badge.svg)](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/actions/workflows/slides.yml)
@@ -9,7 +11,7 @@
 >
 > **학습 가이드**: 각 장 폴더의 `GUIDE.md`(예: [Chapter02/GUIDE.md](Chapter02/GUIDE.md))와 [위키](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/wiki)에서 학습 목표, 진행 순서, 실행 방법, 자주 발생하는 문제를 확인하세요. [장별 학습 이슈](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/issues?q=is%3Aissue+label%3A학습+sort%3Acreated-asc)의 체크리스트로 진도를 관리하고, 단계별 진행률은 [마일스톤](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/milestones)에서 봅니다.
 >
-> **설치 없이 실습**: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/NohYounghoon3651/llm-from-scratch-workbook) (Python 3.12 · CPU용 PyTorch · 실습 패키지 설치 완료). GPU가 필요한 5~7장은 슬라이드의 Colab 안내를 따르세요.
+> **설치 없이 실습**: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/NohYounghoon3651/llm-from-scratch-workbook) (Python 3.12 · CPU용 PyTorch · 실습 패키지 설치 완료). GPU가 필요한 5~7장은 0장 가이드의 Colab 안내를 따르세요.
 >
 > **원본과 비교**: 길벗 예제 코드 원본은 [`original-080421`](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/tree/original-080421) 브랜치에 있습니다. 바뀐 부분은 `git diff origin/original-080421 origin/main -- Chapter05` 처럼 장별로 확인하세요.
 >
@@ -21,32 +23,31 @@
 
 ## 구성
 
-| 장 | 주제 | 슬라이드 | 소요 | 실습 | 가이드 |
-|---|---|---|---|---|---|
-| 0장 | 실습 환경 구성 (WSL2 Ubuntu · uv · Colab) | [pptx](Chapter00/slides/Chapter00-slides.pptx) · [pdf](Chapter00/slides/Chapter00-slides.pdf) | 2~3시간 | 2 | [GUIDE](Chapter00/GUIDE.md) |
-| 1장 | 대규모 언어 모델 이해하기 | [pptx](Chapter01/slides/Chapter01-slides.pptx) · [pdf](Chapter01/slides/Chapter01-slides.pdf) | 2시간 | 3 | [GUIDE](Chapter01/GUIDE.md) |
-| 2장 | 텍스트 데이터 다루기 | [pptx](Chapter02/slides/Chapter02-slides.pptx) · [pdf](Chapter02/slides/Chapter02-slides.pdf) | 4시간 | 5 | [GUIDE](Chapter02/GUIDE.md) |
-| 3장 | 어텐션 메커니즘 구현하기 | [pptx](Chapter03/slides/Chapter03-slides.pptx) · [pdf](Chapter03/slides/Chapter03-slides.pdf) | 6시간 | 5 | [GUIDE](Chapter03/GUIDE.md) |
-| 4장 | 밑바닥부터 GPT 모델 구현하기 | [pptx](Chapter04/slides/Chapter04-slides.pptx) · [pdf](Chapter04/slides/Chapter04-slides.pdf) | 6시간 | 5 | [GUIDE](Chapter04/GUIDE.md) |
-| 5장 | 레이블이 없는 데이터를 활용한 사전 훈련 | [pptx](Chapter05/slides/Chapter05-slides.pptx) · [pdf](Chapter05/slides/Chapter05-slides.pdf) | 8시간 | 5 | [GUIDE](Chapter05/GUIDE.md) |
-| 6장 | 텍스트 분류를 위한 미세 튜닝 | [pptx](Chapter06/slides/Chapter06-slides.pptx) · [pdf](Chapter06/slides/Chapter06-slides.pdf) | 6시간 | 4 | [GUIDE](Chapter06/GUIDE.md) |
-| 7장 | 지시를 따르도록 미세 튜닝하기 | [pptx](Chapter07/slides/Chapter07-slides.pptx) · [pdf](Chapter07/slides/Chapter07-slides.pdf) | 8시간 | 5 | [GUIDE](Chapter07/GUIDE.md) |
-| 부록 A | 파이토치 소개 | [pptx](AppendixA/slides/AppendixA-slides.pptx) · [pdf](AppendixA/slides/AppendixA-slides.pdf) | 4시간 | 4 | [GUIDE](AppendixA/GUIDE.md) |
-| 부록 D | 훈련 루프에 부가 기능 추가하기 | [pptx](AppendixD/slides/AppendixD-slides.pptx) · [pdf](AppendixD/slides/AppendixD-slides.pdf) | 3시간 | 3 | [GUIDE](AppendixD/GUIDE.md) |
-| 부록 E | LoRA를 사용한 파라미터 효율적인 미세 튜닝 | [pptx](AppendixE/slides/AppendixE-slides.pptx) · [pdf](AppendixE/slides/AppendixE-slides.pdf) | 3시간 | 3 | [GUIDE](AppendixE/GUIDE.md) |
+| 장 | 주제 | 소요 | 실습 | 가이드 |
+|---|---|---|---|---|
+| 0장 | 실습 환경 구성 (WSL2 Ubuntu · uv · Colab) | 2~3시간 | 2 | [GUIDE](Chapter00/GUIDE.md) |
+| 1장 | 대규모 언어 모델 이해하기 | 2시간 | 3 | [GUIDE](Chapter01/GUIDE.md) |
+| 2장 | 텍스트 데이터 다루기 | 4시간 | 5 | [GUIDE](Chapter02/GUIDE.md) |
+| 3장 | 어텐션 메커니즘 구현하기 | 6시간 | 5 | [GUIDE](Chapter03/GUIDE.md) |
+| 4장 | 밑바닥부터 GPT 모델 구현하기 | 6시간 | 5 | [GUIDE](Chapter04/GUIDE.md) |
+| 5장 | 레이블이 없는 데이터를 활용한 사전 훈련 | 8시간 | 5 | [GUIDE](Chapter05/GUIDE.md) |
+| 6장 | 텍스트 분류를 위한 미세 튜닝 | 6시간 | 4 | [GUIDE](Chapter06/GUIDE.md) |
+| 7장 | 지시를 따르도록 미세 튜닝하기 | 8시간 | 5 | [GUIDE](Chapter07/GUIDE.md) |
+| 부록 A | 파이토치 소개 | 4시간 | 4 | [GUIDE](AppendixA/GUIDE.md) |
+| 부록 D | 훈련 루프에 부가 기능 추가하기 | 3시간 | 3 | [GUIDE](AppendixD/GUIDE.md) |
+| 부록 E | LoRA를 사용한 파라미터 효율적인 미세 튜닝 | 3시간 | 3 | [GUIDE](AppendixE/GUIDE.md) |
 
 권장 진도: 부록 A는 2장 전에(파이토치가 처음인 경우), 부록 D는 5장 뒤에, 부록 E는 6장 뒤에 다룹니다.
 
 ```
 llm-from-scratch-workbook/
 ├── ChapterXX/ · AppendixX/
-│   ├── slides/              학생용 슬라이드 (pptx, pdf)
 │   ├── workbook/chXX_slides.py   슬라이드 코드를 순서대로 모은 실행 스크립트
 │   ├── GUIDE.md             장별 학습 가이드
 │   └── 01_main-chapter-code/ …   길벗 원본 예제 코드 (보너스 폴더 포함)
 ├── Chapter00/setup/         원본 저장소의 환경 설정 자료
 ├── workbook/                장별 워크시트 (실습·빈칸·퀴즈·과제)
-├── instructor/              강사용 슬라이드(정답 노트 포함)와 정답·해설
+├── instructor/answers/      강사용 정답·해설
 ├── docs/wiki/               위키 원본 (main에 푸시하면 위키로 게시)
 ├── tools/slides/            슬라이드 빌드 (pptxgenjs, 덱 명세 = 원본)
 ├── tools/verify/            슬라이드 코드 자동 검증
@@ -59,7 +60,7 @@ llm-from-scratch-workbook/
 
 ### 로컬 (WSL2 Ubuntu 24.04, 권장)
 
-자세한 과정은 [0장 슬라이드](Chapter00/slides/Chapter00-slides.pdf)에 화면 단위로 나와 있습니다.
+자세한 과정은 0장 슬라이드와 [0장 가이드](Chapter00/GUIDE.md)에 나와 있습니다.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh        # uv 설치
@@ -81,8 +82,8 @@ jupyter lab
 
 ## 강의 운영
 
-- **학생 배포**: `ChapterXX/slides` 와 `workbook/` 만 안내하면 됩니다. 학생용 슬라이드에는 정답 노트가 없습니다.
-- **강사용**: `instructor/slides/*-instructor.pptx` 는 각 실습·빈칸·퀴즈 슬라이드의 발표자 노트에 정답과 해설이 있고, `instructor/answers/` 에 같은 내용이 마크다운으로 있습니다.
+- **학생 배포**: 슬라이드는 LMS 등으로 직접 배포하고, 저장소에서는 `GUIDE.md` 와 `workbook/` 을 안내합니다.
+- **강사용**: `instructor/answers/` 에 실습·빈칸·퀴즈 정답과 해설이 있습니다.
   > 저장소가 공개 상태이면 학생도 `instructor/` 를 볼 수 있습니다. 정답을 숨기려면 저장소를 비공개로 두거나 `instructor/` 를 별도 비공개 저장소로 옮기세요.
 - **진도 관리**: 장별 학습 이슈(라벨 `학습`, `chXX`)에 실습 체크리스트가 있습니다. 학생은 저장소를 포크해 자기 이슈로 진도를 관리할 수 있습니다.
 - **슬라이드 수정**: `tools/slides/decks/*.js` 를 고친 뒤 `cd tools/slides && npm install && node build.js ch02` 로 다시 빌드합니다. 가이드·워크시트·정답은 `node tools/docs/gen.js` 로 다시 생성합니다.

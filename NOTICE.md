@@ -14,7 +14,7 @@
 
 ## 워크북 자료
 
-슬라이드(`*/slides`, `instructor/slides`), 워크시트(`workbook/`), 정답(`instructor/answers`), 가이드(`*/GUIDE.md`, `docs/wiki`), 도구(`tools/`)는 강의를 위해 새로 작성한 자료이며 Apache License 2.0 으로 배포합니다.
+슬라이드 명세(`tools/slides/decks`), 워크시트(`workbook/`), 정답(`instructor/answers`), 가이드(`*/GUIDE.md`, `docs/wiki`), 도구(`tools/`)는 강의를 위해 새로 작성한 자료이며 Apache License 2.0 으로 배포합니다.
 슬라이드 속 코드는 위 예제 코드를 바탕으로 하며, 설명 문장은 교재 본문을 옮기지 않고 새로 썼습니다.
 
 ## 포함하지 않은 것

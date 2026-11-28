@@ -115,7 +115,6 @@ for (const [key, dir] of DECKS) {
   // ---------- 장 가이드 ----------
   let g = [`# ${d.title} — 학습 가이드`, "", `> ${cover.subtitle || ""}`, "", `${(cover.meta || "").replace(/\s*\|\s*/g, " · ")}`, ""];
   g.push("## 자료", "", "| 자료 | 위치 |", "|---|---|",
-    `| 슬라이드 (학생용) | [slides/${dir}-slides.pptx](slides/${dir}-slides.pptx) · [PDF](slides/${dir}-slides.pdf) |`,
     runnable.length ? `| 슬라이드 코드 스크립트 | [workbook/${key}_slides.py](workbook/${key}_slides.py) |` : "",
     `| 워크시트 | [../workbook/${key}-워크시트.md](../workbook/${key}-워크시트.md) |`,
     fs.existsSync(path.join(ROOT, dir, "01_main-chapter-code")) ? `| 원본 예제 코드 (길벗) | [01_main-chapter-code](01_main-chapter-code) |` : "", "");

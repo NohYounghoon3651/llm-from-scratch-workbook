@@ -8,7 +8,6 @@
 
 | 자료 | 위치 |
 |---|---|
-| 슬라이드 (학생용) | [slides/AppendixA-slides.pptx](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/AppendixA/slides/AppendixA-slides.pptx) · [PDF](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/AppendixA/slides/AppendixA-slides.pdf) |
 | 슬라이드 코드 스크립트 | [workbook/appA_slides.py](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/AppendixA/workbook/appA_slides.py) |
 | 워크시트 | [../workbook/appA-워크시트.md](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/workbook/appA-워크시트.md) |
 | 원본 예제 코드 (길벗) | [01_main-chapter-code](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/AppendixA/01_main-chapter-code) |

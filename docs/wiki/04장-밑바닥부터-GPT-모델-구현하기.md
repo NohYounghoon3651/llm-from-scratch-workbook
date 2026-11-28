@@ -8,7 +8,6 @@
 
 | 자료 | 위치 |
 |---|---|
-| 슬라이드 (학생용) | [slides/Chapter04-slides.pptx](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter04/slides/Chapter04-slides.pptx) · [PDF](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter04/slides/Chapter04-slides.pdf) |
 | 슬라이드 코드 스크립트 | [workbook/ch04_slides.py](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter04/workbook/ch04_slides.py) |
 | 워크시트 | [../workbook/ch04-워크시트.md](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/workbook/ch04-워크시트.md) |
 | 원본 예제 코드 (길벗) | [01_main-chapter-code](https://github.com/NohYounghoon3651/llm-from-scratch-workbook/blob/main/Chapter04/01_main-chapter-code) |

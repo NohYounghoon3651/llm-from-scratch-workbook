@@ -8,7 +8,6 @@
 
 | 자료 | 위치 |
 |---|---|
-| 슬라이드 (학생용) | [slides/AppendixA-slides.pptx](slides/AppendixA-slides.pptx) · [PDF](slides/AppendixA-slides.pdf) |
 | 슬라이드 코드 스크립트 | [workbook/appA_slides.py](workbook/appA_slides.py) |
 | 워크시트 | [../workbook/appA-워크시트.md](../workbook/appA-워크시트.md) |
 | 원본 예제 코드 (길벗) | [01_main-chapter-code](01_main-chapter-code) |
