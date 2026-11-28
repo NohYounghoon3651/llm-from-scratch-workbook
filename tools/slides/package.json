@@ -1,0 +1,12 @@
+{
+  "name": "llm-workbook-slides",
+  "private": true,
+  "description": "LLM 실습 워크북 슬라이드 생성기 (pptxgenjs)",
+  "scripts": {
+    "postinstall": "node patch-pptxgenjs.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
