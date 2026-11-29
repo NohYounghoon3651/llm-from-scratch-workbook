@@ -197,6 +197,13 @@ torch.save(model.state_dict(), "model.pth")
 model = NeuralNetwork(2, 2)   # 원래 모델과 구조가 정확히 같아야 함
 model.load_state_dict(torch.load("model.pth", weights_only=True))
 
+# %% 훈련 루프 버그
+for x, y in train_loader:
+    logits = model(x)
+    loss = F.cross_entropy(logits, y)
+    loss.backward()
+    optimizer.step()
+
 # %% A.9.1~A.9.2 GPU 연산과 단일 GPU 훈련
 print(torch.cuda.is_available())
 
