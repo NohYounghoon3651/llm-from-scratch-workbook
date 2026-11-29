@@ -108,6 +108,148 @@
 
 > 
 
+## 연습문제
+
+### 연습 A-G. view 와 reshape
+
+- x = torch.arange(6).view(2, 3) 에 x.T.view(6) 을 하면 어떤 오류가 나나요? 해결 방법 두 가지는?
+
+힌트: 연속(contiguous) 메모리
+
+풀이:
+
+> 
+
+### 연습 A-A. 모양 맞히기
+
+- a = torch.ones(4, 1), b = torch.ones(3) 일 때 a + b, a @ b.unsqueeze(0), torch.cat([a, a], dim=0) 의 모양은?
+
+힌트: 브로드캐스팅, 행렬 곱 규칙
+
+풀이:
+
+> 
+
+### 연습 A-H. 그래프 끊기
+
+- 훈련 손실을 리스트에 기록할 때 `losses.append(loss)` 대신 `losses.append(loss.item())` 을 써야 하는 이유는?
+
+힌트: 그래프가 계속 남음
+
+풀이:
+
+> 
+
+### 연습 A-B. 기울기 손계산
+
+- L = (w·x − y)², x=2, y=1, w=0.75 일 때 ∂L/∂w 를 손으로 구하고, 파이토치 코드로 확인하세요.
+
+힌트: 2(wx − y)·x
+
+풀이:
+
+> 
+
+### 연습 A-K. drop_last 효과
+
+- 샘플 5개, batch_size=2 일 때 drop_last=True 와 False 의 배치 수와 마지막 배치 크기는?
+
+힌트: 5 = 2+2+1
+
+풀이:
+
+> 
+
+### 연습 A-C. 파라미터 세기
+
+- 입력 768 → 3072 → 768 인 2층 MLP(편향 포함)의 파라미터 수는? 이것이 4장의 무엇과 같은가요?
+
+힌트: 4장 FeedForward
+
+풀이:
+
+> 
+
+### 연습 A-I. 정확도 함수 작성
+
+- 모델과 DataLoader 를 받아 정확도를 반환하는 compute_accuracy 를 직접 작성하세요. 6장의 calc_accuracy_loader 와 무엇이 같은가요?
+
+힌트: argmax, ==, sum
+
+풀이:
+
+> 
+
+### 연습 A-D. 훈련 루프 버그
+
+- 다음 루프의 문제를 찾으세요.
+
+```python
+for x, y in train_loader:
+    logits = model(x)
+    loss = F.cross_entropy(logits, y)
+    loss.backward()
+    optimizer.step()
+```
+
+힌트: 매 스텝 빠진 한 줄
+
+풀이:
+
+> 
+
+### 연습 A-J. GPU 속도 비교 실험
+
+- Colab 에서 크기 1000, 2000, 4000 정사각 행렬 곱을 CPU 와 GPU 로 각각 10번 실행해 평균 시간을 표로 만드세요.
+
+힌트: torch.cuda.synchronize() 로 정확히 측정
+
+풀이:
+
+> 
+
+### 연습 A-E. 장치 불일치 오류
+
+- 'Expected all tensors to be on the same device' 오류가 났습니다. 확인할 곳 세 가지는?
+
+힌트: 모델, 입력, 타깃
+
+풀이:
+
+> 
+
+### 연습 A-L. 개념 확인 퀴즈
+
+- ① model.eval() 이 바꾸는 것 두 가지 ② torch.no_grad() 의 효과 ③ state_dict 에 들어 있는 것 ④ cross_entropy 에 로짓을 그대로 넣는 이유 를 한 줄씩 답하세요.
+
+힌트: 드롭아웃, 배치 정규화
+
+풀이:
+
+> 
+
+### 연습 A-M. 종합: 손글씨 숫자 분류 미니 프로젝트
+
+- torchvision 의 MNIST 데이터로 784 → 128 → 10 MLP 를 훈련해 테스트 정확도 95% 이상을 달성하세요.
+- 훈련 곡선, 하이퍼파라미터, CPU/GPU 시간을 보고서로 제출하세요.
+
+힌트: transforms.ToTensor, x.view(-1, 784) / Adam, lr=1e-3, 3~5 에포크
+
+풀이:
+
+> 
+
+### 연습 A-F. 종합: XOR 문제
+
+- 입력 (0,0),(0,1),(1,0),(1,1) → 출력 0,1,1,0 인 XOR 을 2층 MLP 로 학습시키세요.
+- 은닉층이 없는 모델로는 왜 풀 수 없는지 설명하세요.
+
+힌트: 은닉 4, ReLU, 1,000 에포크
+
+풀이:
+
+> 
+
 ## 확인 퀴즈
 
 1. `torch.tensor(arr)` 와 `torch.from_numpy(arr)` 의 차이는?

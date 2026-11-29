@@ -22,6 +22,40 @@ nn.Linear는 y = x W^T + b 이므로 LoRA 보정 alpha*(x@A@B) 를 반영하려�
 B는 파라미터가 가장 적음(12층×2×24,576 = 589,824 + 헤드 처리). C는 헤드를 직접 학습해 수렴이 빠를 수 있음. 7장에 LoRA 적용 시 옵티마이저 상태가 LoRA 파라미터에만 생겨 GPU 메모리가 크게 줄어듦.
 ```
 
+## 연습문제
+
+### 연습 E-F. 어디에 LoRA 를 붙일까
+
+W_q, W_v 만: 12 × 2 × 24,576 = 589,824. 모든 Linear: 2,654,208. 원 논문은 q, v 만으로도 좋은 결과를 보고했고, 최근에는 모든 Linear 에 붙이는 경우도 많음.
+
+### 연습 E-A. LoRA 파라미터 손계산
+
+16 × (768 + 3072) = 61,440개, 원래 2,359,296 대비 2.6%
+
+### 연습 E-B. 기준선 기록
+
+LoRA 를 붙여도 B=0 이라 출력이 바뀌지 않으므로, 같은 시드·같은 헤드 초기화라면 6장 헤드 교체 직후와 같은 정확도가 나옵니다(약 46~48%).
+
+### 연습 E-G. LoRA 만 저장하기
+
+sd = {k: v for k, v in model.state_dict().items() if 'lora' in k or 'out_head' in k}; torch.save(sd, 'lora_adapter.pth'). 크기 ≈ 2.67M × 4바이트 ≈ 10MB vs 전체 ≈ 500MB.
+
+### 연습 E-H. 개념 확인
+
+② ③ 이 옳음. ① 원래 가중치는 고정 ④ merge 하면 일반 Linear 하나라 추가 지연이 없음.
+
+### 연습 E-C. merge 구현
+
+delta = layer.lora.alpha * (layer.lora.A @ layer.lora.B); merged = layer.linear.weight.data + delta.T; new = nn.Linear(in, out); new.weight.data = merged; new.bias.data = layer.linear.bias.data. 확인: torch.allclose(new(x), layer(x))
+
+### 연습 E-D. 랭크 실험
+
+평가: 표 정리, r 이 커질수록 파라미터·시간 증가, 정확도는 작은 r 에서도 비슷하게 높을 수 있음(이 과제는 쉬움)을 관찰·설명.
+
+### 연습 E-E. 종합: 7장에 LoRA 적용
+
+모델 로드 후 모든 파라미터 requires_grad=False → replace_linear_with_lora(model, rank=16, alpha=16) → 옵티마이저에 학습 가능한 파라미터만 전달. 기울기·AdamW 상태가 LoRA 파라미터만큼만 필요해 메모리가 크게 줄어듭니다(가중치 자체 메모리는 그대로).
+
 ## 확인 퀴즈
 
 1. LoRA에서 B를 0으로 초기화하는 이유는?

@@ -41,6 +41,7 @@ for (const [key, dir] of DECKS) {
   const quiz = S.filter((s) => s.type === "quiz").flatMap((s) => s.qs);
   const hw = S.filter((s) => s.type === "homework").flatMap((s) => s.items);
   const sum = S.find((s) => s.type === "summary");
+  const exs = S.filter((s) => s.type === "exercise");
   const sections = S.filter((s) => s.type === "section");
   const n = key.replace("ch", "").replace("app", "");
   const short = key.startsWith("app") ? `부록${n}` : `${n}장`;
@@ -48,7 +49,7 @@ for (const [key, dir] of DECKS) {
 
   // ---------- 실행 스크립트 ----------
   let py = [];
-  const runnable = S.filter((s) => s.code && (s.lang || "py") !== "bash");
+  const runnable = S.filter((s) => s.code && s.type !== "exercise" && (s.lang || "py") !== "bash");
   if (runnable.length) {
     py.push(`# ${d.title} — 슬라이드 코드 실행 스크립트 (tools/docs/gen.js 로 생성, 직접 수정 금지)`);
     py.push(`# 슬라이드와 같은 순서로 실행합니다. 장 폴더의 실습 준비 슬라이드대로 파일을 복사한 작업 폴더에서 실행하세요.`);
@@ -92,6 +93,15 @@ for (const [key, dir] of DECKS) {
       if (f.hints) ws.push("힌트", "", li(f.hints), "");
     }
   }
+  if (exs.length) {
+    ws.push("## 연습문제", "");
+    for (const e of exs) {
+      ws.push(`### 연습 ${e.id}. ${e.title}`, "", li([].concat(e.q)), "");
+      if (e.code) ws.push(fence(e.code), "");
+      if (e.hint) ws.push("힌트: " + [].concat(e.hint).join(" / "), "");
+      ws.push("풀이:", "", "> ", "");
+    }
+  }
   if (quiz.length) {
     ws.push("## 확인 퀴즈", "");
     quiz.forEach((q, i) => ws.push(`${i + 1}. ${q.q}`, "", "   답: ", ""));
@@ -115,6 +125,10 @@ for (const [key, dir] of DECKS) {
       an.push(`### 빈칸 ${f.id}. ${f.title}`, "", ans.length ? li(ans.map((a, i) => `빈칸 ${i + 1}: \`${a}\``)) : "", "");
       if (f.answer) an.push(fence(f.answer, "text"), "");
     }
+  }
+  if (exs.length) {
+    an.push("## 연습문제", "");
+    for (const e of exs) an.push(`### 연습 ${e.id}. ${e.title}`, "", e.answer, "");
   }
   if (quiz.length) {
     an.push("## 확인 퀴즈", "");

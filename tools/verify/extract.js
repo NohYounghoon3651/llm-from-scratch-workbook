@@ -6,7 +6,7 @@ const out = [];
 for (const n of decks) {
   const spec = require(path.join(__dirname, "..", "slides", "load.js")).loadDeck(n);
   spec.slides.forEach((s, i) => {
-    if (s.code) out.push({ deck: n, i, type: s.type, title: s.title || s.id, lang: s.lang || "py", code: s.code, answer: s.answer || null });
+    if (s.code && s.type !== "exercise") out.push({ deck: n, i, type: s.type, title: s.title || s.id, lang: s.lang || "py", code: s.code, answer: s.answer || null });
   });
 }
 fs.mkdirSync(path.join(__dirname, "build"), { recursive: true });

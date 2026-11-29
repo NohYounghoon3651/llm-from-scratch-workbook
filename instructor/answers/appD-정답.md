@@ -22,6 +22,40 @@ LambdaLR은 기본 lr에 곱하는 배율을 반환해야 하므로 lr_at(...)/p
 total_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=float('inf')) 로 측정만 하거나, 실제 클리핑 호출의 반환값 사용. 웜업 전 구간도 측정하려면 클리핑 조건과 무관하게 노름을 계산하는 별도 줄을 두세요.
 ```
 
+## 연습문제
+
+### 연습 D-E. 스케줄 그래프 그리기
+
+평가: 웜업이 길수록 최고점 도달이 늦고 감쇠 구간이 짧아지는 형태를 정확히 그렸는지.
+
+### 연습 D-A. 웜업 길이 바꾸기
+
+웜업 100 스텝. t=100: 6e-4 (최고점). t=550: p=0.5, cos(π/2)=0 → lr = 6e-5 + (6e-4−6e-5)×0.5 = 3.30e-4
+
+### 연습 D-F. 노름 기록 추가
+
+norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); track_norms.append(norm.item()). 웜업 중에도 기록하려면 클리핑 조건과 별도로 노름을 계산(max_norm=inf).
+
+### 연습 D-B. 노름 계산
+
+전체 노름 = √(1+4+4) = 3. 배율 0.5 → [0.5, 1.0] 과 [1.0]
+
+### 연습 D-H. 하이퍼파라미터 탐색 계획
+
+3 × 2 = 6번. 줄이는 방법: 에포크를 줄인 짧은 실행으로 후보를 거른 뒤 상위 1~2개만 끝까지, 또는 무작위 탐색, LR range test 로 lr 후보 축소.
+
+### 연습 D-G. 이어서 훈련할 때의 학습률
+
+학습률이 다시 웜업부터 시작해 이미 감쇠 중이던 학습률보다 크게 올라갑니다. 훈련이 흔들릴 수 있으므로 global_step 을 함께 저장해 이어서 계산해야 합니다.
+
+### 연습 D-C. 스케줄러 클래스로 바꾸기
+
+lr_lambda = lambda s: (init + s*(peak-init)/warm)/peak if s < warm else (minlr + (peak-minlr)*0.5*(1+math.cos(math.pi*(s-warm)/(total-warm))))/peak; scheduler = LambdaLR(optimizer, lr_lambda); 매 스텝 optimizer.step() 후 scheduler.step(). (실습 정답 검증에서 동등성 확인)
+
+### 연습 D-D. 종합: 세 기법 효과 분리 실험
+
+평가: 같은 시드·데이터, 곡선 비교, 큰 학습률에서 웜업 없이는 초반 손실이 튀는 현상, 클리핑의 안정화 효과 관찰. 작은 데이터에서는 차이가 미미할 수 있음을 언급하면 우수.
+
 ## 확인 퀴즈
 
 1. 훈련 초기에 학습률 웜업이 필요한 이유는?
