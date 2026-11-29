@@ -447,8 +447,8 @@ function buildDeck(spec, outFile, opts = {}) {
         const R = data.length, C = data[0].length;
         const gw = d.side || f.text ? 7.4 : W - 2 * MX;
         const lw = d.rowLabels ? 1.3 : 0, th = d.colLabels ? 0.4 : 0;
-        const cw = Math.min(1.25, (gw - lw) / C), ch = Math.min(0.62, (6.6 - y - th) / R);
-        const fs = Math.max(9, Math.min(16, Math.floor(cw * 13)));
+        const cw = d.wide ? (gw - lw) / C : Math.min(1.25, (gw - lw) / C), ch = Math.min(0.62, (6.6 - y - th) / R);
+        const fs = d.wide ? (d.fs || 12) : Math.max(9, Math.min(16, Math.floor(cw * 13)));
         const hl = new Set((f.hl || []).map((p) => p.join(",")));
         const dim = f.dim || [];
         (d.colLabels || []).forEach((t, c) => s.addText(String(t), { x: MX + lw + c * cw, y, w: cw, h: th, fontSize: Math.min(13, fs), bold: true, color: f.hlCol === c ? HEX.coral : HEX.tealDark, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: on("gcl") }));

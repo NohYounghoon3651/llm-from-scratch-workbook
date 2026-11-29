@@ -69,6 +69,9 @@ module.exports = {
       frames: [{ text: ["숫자는 경향을 보여 주는 설명용 예시", "직접 확인: 각 블록 출력의 x.std() 를 출력해 보세요 (과제 4-L)"] }] },
     { type: "exercise", id: "4-L", title: "블록별 활성화 관찰", q: ["GPTModel 의 forward 를 복사해 각 블록 출력 뒤에 `print(i, x.std().item())` 를 넣고 무작위 입력으로 실행하세요.", "표준편차가 블록을 지날수록 어떻게 변하는지 그래프로 그리고 설명하세요."], hint: ["for i, blk in enumerate(self.trf_blocks)"],
       answer: "잔차 연결로 매 블록 출력에 입력이 더해지므로 표준편차가 천천히 증가하는 경향. 폭주하지 않는 이유는 각 블록 내부 입력이 LayerNorm 으로 정규화되어 F(x) 의 크기가 제한되기 때문. 값은 시드에 따라 다름." },
+
+    { type: "flow", title: "Dropout 이 훈련과 추론에서 다른 이유", nodes: [{ t: "model.train()", sub: "p=0.1 무작위로 0" }, { t: "남은 값 ×1/(1−p)", sub: "기댓값 유지" }, { t: "model.eval()", sub: "아무것도 안 함" }],
+      frames: [{ hl: 1, text: ["훈련: 매 스텝 다른 뉴런이 꺼짐 → 특정 경로 의존 방지"] }, { hl: 2, text: ["추론: 모든 뉴런 사용, 결과가 결정적", "스케일 보정 덕분에 두 모드의 평균 크기가 같음"] }] },
     { type: "exercise", id: "4-I", title: "블록 수와 파라미터", q: ["n_layers 를 12 → 24 로 늘리면 전체 파라미터는 몇 개 늘어나나요? (d=768, qkv_bias=True)", "전체 대비 몇 % 증가인가요?"], hint: ["블록 하나 = MHA + FFN + LayerNorm×2"],
       answer: `블록 하나 ${fmtN(blockTotal)}개 × 12 = ${fmtN(blockTotal * 12)}개 증가, ${M.r((100 * blockTotal * 12) / total, 1)}% 증가` },
   ],

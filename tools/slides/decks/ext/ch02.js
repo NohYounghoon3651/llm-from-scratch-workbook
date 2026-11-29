@@ -126,7 +126,7 @@ module.exports = {
   ],
   "E:2": [
 
-    { type: "grid", title: "어휘 사전 실제로 들여다보기", lead: `the-verdict.txt 의 고유 토큰 ${VOC.length}개를 정렬해 번호를 매긴 결과 (파이썬 sorted 와 같은 순서)`, data: [0, 1, 2, 3, 4, 5].map((r) => [0, 1, 2, 3].map((c) => { const i = [0, 6, 12, 18][c] + r; return `${i}: ${VOC[i]}`; })),
+    { type: "grid", wide: true, title: "어휘 사전 실제로 들여다보기", lead: `the-verdict.txt 의 고유 토큰 ${VOC.length}개를 정렬해 번호를 매긴 결과 (파이썬 sorted 와 같은 순서)`, data: [0, 1, 2, 3, 4, 5].map((r) => [0, 1, 2, 3].map((c) => { const i = [0, 6, 12, 18][c] + r; return `${i}: ${VOC[i]}`; })),
       frames: [{ text: ["앞쪽: 구두점과 숫자, 대문자로 시작하는 단어가 먼저 (문자 코드 순)", "슬라이드 2.3 출력과 비교해 보세요"] }, { lead: "어휘 사전의 마지막 부분", data: [0, 1, 2, 3, 4, 5].map((r) => [0, 1, 2, 3].map((c) => { const i = VOC.length - 24 + c * 6 + r; return `${i}: ${VOC[i]}`; })), text: ["끝부분: 소문자 단어", "여기에 <|endoftext|>, <|unk|> 를 붙이면 1130, 1131"] }] },
     { type: "bullets", title: "토크나이저 클래스 설계 포인트", bullets: ["생성자에서 어휘를 받아 **정방향·역방향 사전**을 모두 만들어 둠", "`encode`·`decode` 는 서로의 역함수가 되도록 테스트로 확인", "전처리 규칙(정규식)은 encode 와 decode 가 공유해야 함", "실무에서는 직접 만들지 않고 검증된 라이브러리(tiktoken, sentencepiece) 사용", "직접 만들어 보는 이유: 모델 입력이 결국 정수 목록이라는 감각을 얻기 위해"] },
     { type: "exercise", id: "2-N", title: "왕복 테스트 작성", q: ["`SimpleTokenizerV1` 에 대해 'encode 후 decode 하면 원문으로 돌아온다'를 확인하는 테스트 함수를 작성하세요.", "원문으로 정확히 돌아오지 않는 입력 예를 하나 찾고 이유를 설명하세요."], hint: ["공백이 여러 개인 문장", "줄바꿈"],
