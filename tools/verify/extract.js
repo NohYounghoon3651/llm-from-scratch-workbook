@@ -4,7 +4,7 @@ const path = require("path");
 const decks = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "appA", "appD", "appE"];
 const out = [];
 for (const n of decks) {
-  const spec = require(path.join(__dirname, "..", "slides", "decks", n + ".js"));
+  const spec = require(path.join(__dirname, "..", "slides", "load.js")).loadDeck(n);
   spec.slides.forEach((s, i) => {
     if (s.code) out.push({ deck: n, i, type: s.type, title: s.title || s.id, lang: s.lang || "py", code: s.code, answer: s.answer || null });
   });

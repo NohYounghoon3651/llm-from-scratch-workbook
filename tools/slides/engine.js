@@ -381,6 +381,150 @@ function buildDeck(spec, outFile, opts = {}) {
       if (d.note) s.addText(rich(d.note, { fontSize: 12, color: HEX.gray }), { x: MX, y: 6.45, w: W - 2 * MX, h: 0.45, margin: 0, valign: "middle", isTextBox: true, objectName: on("note") });
       if (d.notes) s.addNotes(d.notes);
     },
+
+    // ---------- 확장 슬라이드 유형 ----------
+    // 수식 + 기호 풀이
+    formula(d) {
+      const s = content(d.title, d.tag || { text: "수식", kind: "concept" });
+      let y = 1.35;
+      if (d.lead) { s.addText(rich(d.lead, { fontSize: 16, color: HEX.ink }), { x: MX, y, w: W - 2 * MX, h: 0.6, valign: "top", margin: 0, isTextBox: true, objectName: on("lead") }); y += 0.7; }
+      const eqs = d.eqs || [];
+      const eh = Math.min(1.0, 2.6 / Math.max(1, eqs.length));
+      card(s, MX, y, W - 2 * MX, eh * eqs.length + 0.3, HEX.ink);
+      eqs.forEach((e, i) => {
+        s.addText(e.eq, { x: MX + 0.35, y: y + 0.15 + i * eh, w: 7.2, h: eh, fontSize: eh > 0.8 ? 22 : 18, fontFace: CODE_FONT, color: "FFFFFF", valign: "middle", margin: 0, isTextBox: true, objectName: on("eq") });
+        if (e.note) s.addText(rich(e.note, { fontSize: 13, color: "C9D6EA", codeColor: HEX.amber }), { x: MX + 7.7, y: y + 0.15 + i * eh, w: W - 2 * MX - 8.0, h: eh, valign: "middle", margin: 0, isTextBox: true, objectName: on("eqn") });
+      });
+      y += eh * eqs.length + 0.5;
+      if (d.vars) {
+        const fs = d.vars.length > 6 ? 12 : 14;
+        const rows = [[{ text: "기호", options: { bold: true, color: "FFFFFF", fill: { color: HEX.teal } } }, { text: "의미", options: { bold: true, color: "FFFFFF", fill: { color: HEX.teal } } }],
+          ...d.vars.map((v, i) => [{ text: v[0], options: { fontFace: CODE_FONT, bold: true, color: HEX.tealDark, fill: { color: i % 2 ? "FFFFFF" : HEX.tint2 } } }, { text: rich(v[1], { fontSize: fs, color: HEX.ink }), options: { fill: { color: i % 2 ? "FFFFFF" : HEX.tint2 } } }])];
+        s.addTable(rows, { x: MX, y, w: d.bullets ? 6.6 : W - 2 * MX, colW: d.bullets ? [1.8, 4.8] : [2.4, W - 2 * MX - 2.4], fontSize: fs, border: { type: "solid", pt: 0.5, color: HEX.line }, margin: [0.04, 0.1, 0.04, 0.1], objectName: on("vars") });
+      }
+      if (d.bullets) {
+        const bx = d.vars ? MX + 6.9 : MX, bw = W - MX - bx;
+        s.addText(bulletRuns(d.bullets, { fontSize: 14, color: HEX.ink }, { space: 6 }), { x: bx, y, w: bw, h: 6.75 - y, valign: "top", margin: 0, isTextBox: true, objectName: on("fb") });
+      }
+      if (d.notes) s.addNotes(d.notes);
+    },
+    // 단계별 유도 (한 줄씩 나타나는 여러 장)
+    deriv(d) {
+      const n = d.lines.length;
+      const frames = d.all ? [n] : Array.from({ length: n }, (_, k) => k + 1);
+      frames.forEach((k) => {
+        const s = content(d.title + (frames.length > 1 ? `  (${k}/${n})` : ""), d.tag || { text: "유도", kind: "concept" });
+        let y = 1.35;
+        if (d.lead) { s.addText(rich(d.lead, { fontSize: 15, color: HEX.ink }), { x: MX, y, w: W - 2 * MX, h: 0.55, valign: "top", margin: 0, isTextBox: true, objectName: on("lead") }); y += 0.65; }
+        const say0 = d.lines[k - 1] && d.lines[k - 1].say;
+        const expl = !d.all && say0 ? say0.replace(/^\[강의 대본\]\s*/, "") : null;
+        const bottom = expl ? 5.55 : 6.7;
+        const lh = Math.min(0.85, (bottom - y) / n);
+        d.lines.slice(0, k).forEach((ln, i) => {
+          const cur = i === k - 1 && !d.all;
+          card(s, MX, y + i * lh, W - 2 * MX, lh - 0.08, cur ? "FFF4E0" : HEX.tint2);
+          badge(s, MX + 0.12, y + i * lh + (lh - 0.08) / 2 - 0.2, 0.4, i + 1, cur ? HEX.amber : HEX.teal, cur ? HEX.ink : "FFFFFF");
+          s.addText(ln.eq, { x: MX + 0.7, y: y + i * lh, w: 6.3, h: lh - 0.08, fontSize: lh > 0.7 ? 17 : 14, fontFace: CODE_FONT, color: HEX.ink, bold: cur, valign: "middle", margin: 0, isTextBox: true, objectName: on("dl") });
+          s.addText(rich(ln.why || "", { fontSize: lh > 0.7 ? 14 : 12, color: HEX.gray }), { x: MX + 7.15, y: y + i * lh, w: W - 2 * MX - 7.3, h: lh - 0.08, valign: "middle", margin: 0, isTextBox: true, objectName: on("dw") });
+        });
+        if (expl) {
+          card(s, MX, 5.7, W - 2 * MX, 1.0, HEX.ink);
+          s.addText([{ text: `${k}단계  `, options: { bold: true, color: HEX.amber, fontSize: 14 } }, ...rich(expl, { fontSize: 14, color: "FFFFFF", codeColor: HEX.amber })], { x: MX + 0.3, y: 5.7, w: W - 2 * MX - 0.6, h: 1.0, valign: "middle", margin: 0, isTextBox: true, objectName: on("dexp") });
+        }
+        const say = (d.lines[k - 1] && d.lines[k - 1].say) || d.notes;
+        if (say) s.addNotes(say);
+      });
+    },
+    // 숫자 격자(행렬) — frames 로 강조 위치를 바꿔 가며 여러 장
+    grid(d) {
+      const frames = d.frames || [{}];
+      frames.forEach((f, fi) => {
+        const s = content(d.title + (frames.length > 1 ? `  (${fi + 1}/${frames.length})` : ""), d.tag || { text: "그림", kind: "concept" });
+        let y = 1.35;
+        const lead = f.lead || d.lead;
+        if (lead) { s.addText(rich(lead, { fontSize: 15, color: HEX.ink }), { x: MX, y, w: W - 2 * MX, h: 0.55, valign: "top", margin: 0, isTextBox: true, objectName: on("lead") }); y += 0.65; }
+        const data = f.data || d.data;
+        const R = data.length, C = data[0].length;
+        const gw = d.side || f.text ? 7.4 : W - 2 * MX;
+        const lw = d.rowLabels ? 1.3 : 0, th = d.colLabels ? 0.4 : 0;
+        const cw = Math.min(1.25, (gw - lw) / C), ch = Math.min(0.62, (6.6 - y - th) / R);
+        const fs = Math.max(9, Math.min(16, Math.floor(cw * 13)));
+        const hl = new Set((f.hl || []).map((p) => p.join(",")));
+        const dim = f.dim || [];
+        (d.colLabels || []).forEach((t, c) => s.addText(String(t), { x: MX + lw + c * cw, y, w: cw, h: th, fontSize: Math.min(13, fs), bold: true, color: f.hlCol === c ? HEX.coral : HEX.tealDark, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: on("gcl") }));
+        data.forEach((row, r) => {
+          if (d.rowLabels) s.addText(String(d.rowLabels[r]), { x: MX, y: y + th + r * ch, w: lw - 0.1, h: ch, fontSize: Math.min(13, fs), bold: true, color: f.hlRow === r ? HEX.coral : HEX.tealDark, align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: on("grl") });
+          row.forEach((v, c) => {
+            const key = r + "," + c, on1 = hl.has(key) || f.hlRow === r || f.hlCol === c;
+            const isDim = dim.some((p) => p[0] === r && p[1] === c) || (f.mask && c > r);
+            s.addShape(pres.shapes.RECTANGLE, { x: MX + lw + c * cw, y: y + th + r * ch, w: cw - 0.04, h: ch - 0.04, fill: { color: isDim ? "D9DDE3" : on1 ? (hl.has(key) ? HEX.amber : "FFE7C2") : r % 2 ? "FFFFFF" : HEX.tint2 }, line: { color: HEX.line, width: 0.5 }, objectName: on("gc") });
+            const txt = typeof v === "number" ? (d.fmt ? v.toFixed(d.fmt) : String(v)) : String(v);
+            s.addText(txt, { x: MX + lw + c * cw, y: y + th + r * ch, w: cw - 0.04, h: ch - 0.04, fontSize: fs, fontFace: CODE_FONT, color: isDim ? "8A93A8" : HEX.ink, bold: hl.has(key), align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: on("gt") });
+          });
+        });
+        const side = f.text || d.side;
+        if (side) {
+          const sx = MX + gw + 0.35, sw = W - MX - sx;
+          card(s, sx, 1.35, sw, 5.35, HEX.tint);
+          const items = Array.isArray(side) ? side : [side];
+          s.addText(bulletRuns(items, { fontSize: 14, color: HEX.ink }, { noBullet: items.length === 1, space: 6 }), { x: sx + 0.25, y: 1.55, w: sw - 0.5, h: 5.0, valign: "top", margin: 0, isTextBox: true, objectName: on("gs") });
+        }
+        if (f.say || d.notes) s.addNotes(f.say || d.notes);
+      });
+    },
+    // 상자-화살표 흐름도 — frames 로 현재 단계를 강조하며 여러 장
+    flow(d) {
+      const nodes = d.nodes, n = nodes.length;
+      const frames = d.frames || [{ hl: -1 }];
+      const vertical = d.vertical || n > 6;
+      frames.forEach((f, fi) => {
+        const s = content(d.title + (frames.length > 1 ? `  (${fi + 1}/${frames.length})` : ""), d.tag || { text: "구조", kind: "concept" });
+        let y = 1.35;
+        if (d.lead) { s.addText(rich(d.lead, { fontSize: 15, color: HEX.ink }), { x: MX, y, w: W - 2 * MX, h: 0.55, valign: "top", margin: 0, isTextBox: true, objectName: on("lead") }); y += 0.65; }
+        const hasText = !!f.text;
+        const aw = hasText ? 7.3 : W - 2 * MX;
+        nodes.forEach((nd, i) => {
+          const on1 = i === f.hl || (f.hls || []).includes(i), done = f.hl > i && !d.noDone;
+          let x, yy, w, h;
+          if (vertical) { h = Math.min(0.62, (6.7 - y) / n - 0.12); w = aw; x = MX; yy = y + i * (h + 0.12); }
+          else { w = (aw - 0.3 * (n - 1)) / n; h = 1.6; x = MX + i * (w + 0.3); yy = y + 0.6; }
+          s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: yy, w, h, rectRadius: 0.08, fill: { color: on1 ? HEX.amber : done ? HEX.teal : nd.dark ? HEX.ink : HEX.tint }, line: { color: on1 ? HEX.coral : HEX.line, width: on1 ? 2 : 0.75 }, objectName: on("fn") });
+          const light = on1 ? HEX.ink : done || nd.dark ? "FFFFFF" : HEX.ink;
+          s.addText([{ text: nd.t, options: { bold: true, fontSize: vertical ? 14 : 15, color: light, breakLine: !!nd.sub } }, ...(nd.sub ? [{ text: nd.sub, options: { fontSize: vertical ? 11 : 12, color: light, fontFace: CODE_FONT } }] : [])],
+            { x: x + 0.1, y: yy, w: w - 0.2, h, align: vertical ? "left" : "center", valign: "middle", margin: vertical ? [0, 0, 0, 6] : 0, isTextBox: true, objectName: on("fnt") });
+          if (i < n - 1) {
+            if (vertical) s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: x + w / 2 - 0.1, y: yy + h + 0.01, w: 0.2, h: 0.1, rotate: 180, fill: { color: HEX.gray }, line: { color: HEX.gray }, objectName: on("fa") });
+            else s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: x + w + 0.06, y: yy + h / 2 - 0.12, w: 0.18, h: 0.24, rotate: 90, fill: { color: HEX.amber }, line: { color: HEX.amber }, objectName: on("fa") });
+          }
+        });
+        if (!vertical && d.below) s.addText(bulletRuns(d.below, { fontSize: 14, color: HEX.ink }, { space: 6 }), { x: MX, y: y + 2.5, w: aw, h: 6.7 - y - 2.5, valign: "top", margin: 0, isTextBox: true, objectName: on("fbw") });
+        if (hasText) {
+          const sx = MX + aw + 0.35, sw = W - MX - sx;
+          card(s, sx, 1.35, sw, 5.35, HEX.tint);
+          const items = Array.isArray(f.text) ? f.text : [f.text];
+          if (f.h) s.addText(f.h, { x: sx + 0.25, y: 1.5, w: sw - 0.5, h: 0.45, fontSize: 16, bold: true, color: HEX.tealDark, margin: 0, isTextBox: true, objectName: on("fth") });
+          s.addText(bulletRuns(items, { fontSize: 14, color: HEX.ink }, { noBullet: items.length === 1, space: 6 }), { x: sx + 0.25, y: f.h ? 2.0 : 1.55, w: sw - 0.5, h: f.h ? 4.6 : 5.0, valign: "top", margin: 0, isTextBox: true, objectName: on("ft") });
+        }
+        if (f.say || d.notes) s.addNotes(f.say || d.notes);
+      });
+    },
+    // 연습문제 (정답은 강사용 노트)
+    exercise(d) {
+      const s = content(`연습 ${d.id}. ${d.title}`, { text: d.level || "연습", kind: "lab" });
+      card(s, MX, 1.35, W - 2 * MX, 0.08, HEX.amber);
+      const q = Array.isArray(d.q) ? d.q : [d.q];
+      s.addText(bulletRuns(q, { fontSize: 16, color: HEX.ink }, { noBullet: q.length === 1, space: 8 }), { x: MX, y: 1.6, w: d.hint ? 7.9 : W - 2 * MX, h: 2.6, valign: "top", margin: 0, isTextBox: true, objectName: on("exq") });
+      if (d.code) codePanel(s, MX, 4.25, d.hint ? 7.9 : W - 2 * MX, 2.45, d.code.split("\n"), "py", d.code.split("\n").length > 9 ? 10 : 12, "문제 코드");
+      else { card(s, MX, 4.3, d.hint ? 7.9 : W - 2 * MX, 2.4, "FFFFFF"); s.addShape(pres.shapes.RECTANGLE, { x: MX, y: 4.3, w: d.hint ? 7.9 : W - 2 * MX, h: 2.4, fill: { color: "FFFFFF" }, line: { color: HEX.line, dashType: "dash" }, objectName: on("ans") }); s.addText("풀이", { x: MX + 0.2, y: 4.4, w: 2, h: 0.35, fontSize: 12, color: HEX.gray, margin: 0, isTextBox: true, objectName: on("ansl") }); }
+      if (d.hint) {
+        const hx = MX + 8.2, hw = W - MX - hx;
+        card(s, hx, 1.6, hw, 5.1, "FFF4E0");
+        s.addText("💡 힌트", { x: hx + 0.25, y: 1.75, w: hw - 0.5, h: 0.4, fontSize: 15, bold: true, color: HEX.coral, margin: 0, isTextBox: true, objectName: on("hh") });
+        const hs = Array.isArray(d.hint) ? d.hint : [d.hint];
+        s.addText(bulletRuns(hs, { fontSize: 13, color: HEX.ink }, { space: 6 }), { x: hx + 0.25, y: 2.2, w: hw - 0.5, h: 4.4, valign: "top", margin: 0, isTextBox: true, objectName: on("ht") });
+      }
+      if (!student) s.addNotes("[정답과 해설]\n" + d.answer + (d.notes ? "\n\n[강의 진행]\n" + d.notes : ""));
+    },
     // 개인 실습
     lab(d) {
       const s = content(`실습 ${d.id}  ${d.title}`, { text: "개인 실습", kind: "lab" });
@@ -698,6 +842,25 @@ function buildDeck(spec, outFile, opts = {}) {
     for (let j = i + 1; j < spec.slides.length && spec.slides[j].type !== "section"; j++) { const r = GH.lines(j); if (r) { a = Math.min(a, r[0]); b = Math.max(b, r[1]); } }
     return b ? [a, b] : null;
   };
+  const plain = (t) => String(t || "").replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^- /, "");
+  function autoNotes(d) {
+    const L = [];
+    const lst = (xs) => (xs || []).map((x, k) => `${k + 1}) ${plain(typeof x === "string" ? x : x.h + " — " + [].concat(x.t || []).map(plain).join(" "))}`).join("\n");
+    if (d.type === "section") return `[강의 대본] 이번 파트는 "${plain(d.title)}"입니다. ${plain(d.desc)}\n시작 질문: 지난 파트에서 만든 결과물이 이번 파트에서 어떻게 쓰일지 학생에게 먼저 물어봅니다.`;
+    if (d.lead) L.push(plain(d.lead));
+    if (d.desc) L.push(plain(d.desc));
+    if (d.bullets) L.push("핵심 내용:\n" + lst(d.bullets));
+    if (d.cards) L.push("카드 순서대로 설명:\n" + lst(d.cards));
+    if (d.steps) L.push("단계 순서대로 설명:\n" + lst(d.steps));
+    if (d.items) L.push("정리 항목:\n" + lst(d.items));
+    if (d.rows && d.head) L.push(`표 읽는 법: 열은 ${d.head.join(" / ")} 입니다. 행마다 차이를 짚어 줍니다.`);
+    if (d.code) L.push("진행: 학생이 코드를 직접 입력하게 한 뒤 실행합니다. 강사는 한 줄씩 읽으며 입력·출력 텐서의 모양을 말로 확인합니다.");
+    if (d.points) L.push("코드 읽기 포인트:\n" + lst(d.points));
+    if (d.check) L.push("실행 후 확인: " + plain(d.check));
+    if (d.side) L.push("옆 상자: " + plain(d.side.title) + " — " + [].concat(d.side.text || []).map(plain).join(" "));
+    if (d.flow) L.push("텐서 모양 흐름: " + d.flow.map((f) => plain(f.op) + " " + plain(f.shape)).join(" → "));
+    return "[강의 대본] " + plain(d.title) + "\n" + L.join("\n");
+  }
   let openSec = -1;
   spec.slides.forEach((sl, i) => {
     if ((sl.type === "section" || i === sumIdx) && openSec >= 0) { S.checkpoint(openSec, i); openSec = -1; }
@@ -705,6 +868,7 @@ function buildDeck(spec, outFile, opts = {}) {
     if (i === sumIdx) { S.stuck(); S.rubric(); }
     const fn = R[sl.type];
     if (!fn) throw new Error("unknown type " + sl.type);
+    if (!sl.notes && !student) sl = { ...sl, notes: autoNotes(sl) };
     created = [];
     const isPy = (sl.lang || "py") !== "bash";
     labelLink = null;

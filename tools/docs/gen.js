@@ -31,7 +31,7 @@ const slug = (d) => d.title.replace(/[·,()]/g, "").replace(/\s+/g, "-");
 const index = [];
 const LINEMAP = {};
 for (const [key, dir] of DECKS) {
-  const d = require(path.join(ROOT, "tools", "slides", "decks", key + ".js"));
+  const d = require(path.join(ROOT, "tools", "slides", "load.js")).loadDeck(key);
   const S = d.slides;
   const cover = S[0];
   const goals = S.find((s) => s.type === "cards" && /목표/.test(s.title || ""));

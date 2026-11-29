@@ -7,7 +7,7 @@ const student = args.includes("--student");
 const names = args.filter((a) => !a.startsWith("--"));
 (async () => {
   for (const n of names.length ? names : all) {
-    const spec = require(`./decks/${n}.js`);
+    const spec = require("./load").loadDeck(n);
     const f = await buildDeck(spec, `${__dirname}/build/${n}${student ? "-student" : ""}.pptx`, { key: n, variant: student ? "student" : "instructor" });
     console.log("built", f);
   }

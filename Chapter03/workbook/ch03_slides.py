@@ -310,3 +310,9 @@ print(torch.allclose(res[0, 0], first))
 #     ctx = (w @ v).transpose(1, 2)               # (b, T, h, hd)
 #     ctx = ctx.____().view(b, num_tokens, ____)  # (E), (F)
 #     return self.out_proj(ctx)
+
+# %% 종합: 버그 찾기
+attn_scores = queries @ keys.T
+attn_scores.masked_fill(mask.bool(), -torch.inf)
+attn_weights = torch.softmax(attn_scores / keys.shape[-1], dim=0)
+context = attn_weights @ values

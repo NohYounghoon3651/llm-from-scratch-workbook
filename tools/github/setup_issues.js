@@ -42,7 +42,7 @@ for (const [title, description] of Object.entries(MILESTONES)) {
 }
 const B = `https://github.com/${REPO}/blob/main`;
 for (const [key, dir, label, stage] of DECKS) {
-  const d = require(path.join(__dirname, "..", "slides", "decks", key + ".js"));
+  const d = require(path.join(__dirname, "..", "slides", "load.js")).loadDeck(key);
   const S = d.slides;
   const goals = S.find((s) => s.type === "cards" && /목표/.test(s.title || ""));
   const labs = S.filter((s) => s.type === "lab");
