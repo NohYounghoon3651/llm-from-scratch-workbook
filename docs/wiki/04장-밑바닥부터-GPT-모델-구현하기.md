@@ -52,7 +52,7 @@ python ~/llm/llm-from-scratch-workbook/Chapter04/workbook/ch04_slides.py
 
 | 증상 | 원인 | 해결 |
 |---|---|---|
-| `ModuleNotFoundError: previous_chapters` | 같은 폴더에 파일이 없음 | 저장소의 `ch04/.../previous_chapters.py` 를 노트북 폴더로 복사 |
+| `ModuleNotFoundError: previous_chapters` | 같은 폴더에 파일이 없음 | 저장소의 `Chapter04/.../previous_chapters.py` 를 노트북 폴더로 복사 |
 | `IndexError: index out of range` (pos_emb) | 입력 길이 > context_length | `idx[:, -context_size:]` 로 자르기 |
 | `RuntimeError: Tensors must have same number of dimensions` (cat) | idx_next 가 1차원 | `argmax(..., keepdim=True)` |
 | CPU 메모리 부족 / 커널 종료 | GPT 모델 여러 개를 동시에 생성 | `del model; gc.collect()`, 커널 재시작 |

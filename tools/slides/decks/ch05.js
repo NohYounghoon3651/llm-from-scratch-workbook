@@ -643,7 +643,7 @@ print("출력 텍스트:\\n",
       "OpenAI GPT-2 가중치 → 이름 매핑 + 전치 + 가중치 묶기",
     ], next: "6장에서는 사전 훈련된 GPT-2에 분류 헤드를 붙여 SMS 스팸 분류기로 미세 튜닝합니다." },
     { type: "homework", items: [
-      { h: "학습률 스케줄러", t: ["보너스 `ch05/04_learning_rate_schedulers` 실행", "부록 D 예습"] },
+      { h: "학습률 스케줄러", t: ["보너스 `Chapter05/04_learning_rate_schedulers` 실행", "부록 D 예습"] },
       { h: "구텐베르크 사전 훈련", t: ["보너스 `03_bonus_pretraining_on_gutenberg` README 정독", "소설 10편으로 데이터를 늘려 과대적합이 줄어드는지 실험"] },
       { h: "GPT → Llama", t: ["`07_gpt_to_llama` 노트북에서 RMSNorm, RoPE, SwiGLU가 GPT-2와 어떻게 다른지 표로 정리"] },
     ] },

@@ -349,7 +349,7 @@ class TransformerBlock(nn.Module):
         x = self.drop_shortcut(x)
         x = x + shortcut  # 원래 입력을 더합니다.
         return x`, points: [
-      "로컬에서는 `wget` 대신 저장소의 `ch04/01_main-chapter-code/previous_chapters.py` 를 같은 폴더에 복사",
+      "로컬에서는 `wget` 대신 저장소의 `Chapter04/01_main-chapter-code/previous_chapters.py` 를 같은 폴더에 복사",
       "**Pre-LN** 구조: 정규화 → 서브층 → 드롭아웃 → 숏컷 덧셈",
       "서브층 2개 (어텐션, 피드포워드) 각각에 숏컷",
       "입력과 출력 크기가 같아서 블록을 여러 개 쌓을 수 있음",
@@ -512,7 +512,7 @@ societyIO asks`, check: "아직 **학습하지 않은 무작위 가중치**라 �
       submit: "`my_gen.py` + 실행 결과 캡처",
       answer: "top_p, top_i = torch.topk(probas[0], k); [(tokenizer.decode([i]), round(p.item(),5)) for p,i in zip(top_p, top_i)]. 학습 전 로짓은 작은 무작위 값이라 소프트맥스가 거의 평평함 → 최댓값도 2~3e-4 수준(검증 실행 예: ' Laur' 0.00025). 균등 분포라면 1/50257 ≈ 2e-5. train 모드에서는 드롭아웃 때문에 같은 입력에도 결과가 바뀔 수 있음." },
     { type: "trouble", rows: [
-      ["`ModuleNotFoundError: previous_chapters`", "같은 폴더에 파일이 없음", "저장소의 `ch04/.../previous_chapters.py` 를 노트북 폴더로 복사"],
+      ["`ModuleNotFoundError: previous_chapters`", "같은 폴더에 파일이 없음", "저장소의 `Chapter04/.../previous_chapters.py` 를 노트북 폴더로 복사"],
       ["`IndexError: index out of range` (pos_emb)", "입력 길이 > context_length", "`idx[:, -context_size:]` 로 자르기"],
       ["`RuntimeError: Tensors must have same number of dimensions` (cat)", "idx_next 가 1차원", "`argmax(..., keepdim=True)`"],
       ["CPU 메모리 부족 / 커널 종료", "GPT 모델 여러 개를 동시에 생성", "`del model; gc.collect()`, 커널 재시작"],
@@ -536,7 +536,7 @@ societyIO asks`, check: "아직 **학습하지 않은 무작위 가중치**라 �
       "generate_text_simple: 마지막 로짓 → argmax → 이어 붙이기 반복",
     ], next: "5장에서는 손실 함수와 혼잡도로 생성 품질을 측정하고, 훈련 루프로 모델을 직접 학습시킨 뒤, OpenAI의 GPT-2 가중치를 불러옵니다." },
     { type: "homework", items: [
-      { h: "성능 분석 보너스", t: ["`ch04/02_performance-analysis` 실행", "FLOPs 계산과 GPU 사용률 해석"] },
+      { h: "성능 분석 보너스", t: ["`Chapter04/02_performance-analysis` 실행", "FLOPs 계산과 GPU 사용률 해석"] },
       { h: "GPT-2 크기별 모델", t: ["medium·large·xl 설정으로 GPTModel 생성 (메모리 주의, 생성 후 바로 삭제)", "파라미터 수와 float32 크기 표 작성"] },
       { h: "KV 캐시 조사", t: ["generate 반복마다 중복 계산되는 부분을 찾아 설명", "KV 캐시가 어떤 텐서를 저장하는지 그림으로 정리"] },
     ] },

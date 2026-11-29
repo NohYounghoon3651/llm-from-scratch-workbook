@@ -604,7 +604,7 @@ model.load_state_dict(model_state_dict)`, out:
       "정밀도·재현율·임계값까지 고려해야 실전 분류기",
     ], next: "7장에서는 출력층을 그대로 두고, 지시-응답 데이터로 GPT-2 medium을 미세 튜닝해 사람의 지시를 따르는 모델을 만듭니다." },
     { type: "homework", items: [
-      { h: "추가 실험 보너스", t: ["`ch06/02_bonus_additional-experiments` 의 실험 표 읽기", "첫 토큰 vs 마지막 토큰, 문맥 길이, LoRA 등 결과 요약"] },
+      { h: "추가 실험 보너스", t: ["`Chapter06/02_bonus_additional-experiments` 의 실험 표 읽기", "첫 토큰 vs 마지막 토큰, 문맥 길이, LoRA 등 결과 요약"] },
       { h: "IMDb 감성 분류", t: ["`03_bonus_imdb-classification` 으로 영화 리뷰 감성 분류에 같은 방법 적용", "BERT 계열 결과와 비교"] },
       { h: "웹 UI", t: ["`04_user_interface` (Chainlit)로 스팸 분류기 웹 데모 실행", "실행 화면 캡처"] },
     ] },

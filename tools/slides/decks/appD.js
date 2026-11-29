@@ -54,7 +54,7 @@ train_loader = create_dataloader_v1(text_data[:split_idx], batch_size=2,
 val_loader = create_dataloader_v1(text_data[split_idx:], batch_size=2,
     max_length=GPT_CONFIG_124M["context_length"],
     stride=GPT_CONFIG_124M["context_length"], drop_last=False, shuffle=False, num_workers=0)`, points: [
-      "저장소 `appendix-D/01_main-chapter-code/` 에 `previous_chapters.py`, `the-verdict.txt` 포함",
+      "저장소 `AppendixD/01_main-chapter-code/` 에 `previous_chapters.py`, `the-verdict.txt` 포함",
       "훈련 배치 9개 → 15 에포크면 총 135 스텝",
       "주석의 `llms_from_scratch` 는 원저자가 배포하는 PyPI 패키지 (선택)",
     ] },

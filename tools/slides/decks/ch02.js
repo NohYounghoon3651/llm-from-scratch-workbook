@@ -239,7 +239,7 @@ In the sunlit terraces of the <|unk|>.`, check: "`Hello` 와 `palace` 가 `<|unk
       "GPT-2 어휘사전 크기: **50,257** (`<|endoftext|>` 가 마지막 ID 50256)",
       "앞에 붙은 공백도 토큰의 일부: `' tea'` 와 `'tea'` 는 다른 토큰",
       "`tiktoken` 라이브러리는 Rust로 구현되어 매우 빠름",
-    ], side: { title: "병합 예시 (개념)", dark: true, text: ["`l o w` `l o w e r` `n e w e s t`", "→ 빈번한 쌍 `e s` 병합 → `es`", "→ `es t` 병합 → `est`", "→ `l o` 병합 → `lo` ...", "BPE를 직접 구현하는 보너스 노트북: `ch02/05_bpe-from-scratch`"] } },
+    ], side: { title: "병합 예시 (개념)", dark: true, text: ["`l o w` `l o w e r` `n e w e s t`", "→ 빈번한 쌍 `e s` 병합 → `es`", "→ `es t` 병합 → `est`", "→ `l o` 병합 → `lo` ...", "BPE를 직접 구현하는 보너스 노트북: `Chapter02/05_bpe-from-scratch`"] } },
     { type: "codeout", title: "2.5 tiktoken으로 GPT-2 토크나이저 사용", file: "ch02.ipynb", code:
 `import tiktoken
 
@@ -517,7 +517,7 @@ print(input_embeddings.shape)                     # torch.Size([8, 4, 256])`, po
       "최종 입력 = 토큰 임베딩 + 위치 임베딩 → `(batch, tokens, dim)`",
     ], next: "3장에서는 이 입력 임베딩을 받아 '어떤 토큰에 주목할지' 계산하는 셀프 어텐션을 단계별로 구현합니다." },
     { type: "homework", items: [
-      { h: "BPE 직접 구현 (도전)", t: ["보너스 노트북 `ch02/05_bpe-from-scratch` 를 따라 작은 말뭉치로 BPE 학습", "병합 규칙 상위 20개 출력"] },
+      { h: "BPE 직접 구현 (도전)", t: ["보너스 노트북 `Chapter02/05_bpe-from-scratch` 를 따라 작은 말뭉치로 BPE 학습", "병합 규칙 상위 20개 출력"] },
       { h: "한국어 토크나이저 비교", t: ["같은 한국어 문장 5개를 GPT-2 tiktoken과 `cl100k_base` 인코딩으로 토큰 수 비교", "어휘사전 설계가 다국어 성능에 미치는 영향 서술"] },
       { h: "데이터 로더 직관", t: ["보너스 `04_bonus_dataloader-intuition` 실행", "숫자 시퀀스로 입력-타깃 관계를 그림으로 설명"] },
     ] },

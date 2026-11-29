@@ -545,8 +545,8 @@ True`, check: "`@` 연산자는 앞쪽 차원을 **배치로 취급**하고 마�
       "멀티 헤드: view/transpose로 헤드를 나눠 병렬 계산 + out_proj",
     ], next: "4장에서는 MultiHeadAttention에 층 정규화, GELU 피드포워드, 숏컷 연결을 더해 트랜스포머 블록을 만들고 12층 GPT 모델을 완성합니다." },
     { type: "homework", items: [
-      { h: "효율적인 MHA 비교", t: ["보너스 `ch03/02_bonus_efficient-multihead-attention` 실행", "`torch.nn.functional.scaled_dot_product_attention` 버전과 속도 비교"] },
-      { h: "버퍼 이해", t: ["보너스 `ch03/03_understanding-buffers` 실행", "buffer 없이 마스크를 속성으로 두면 GPU 이동 시 어떤 오류가 나는지 재현"] },
+      { h: "효율적인 MHA 비교", t: ["보너스 `Chapter03/02_bonus_efficient-multihead-attention` 실행", "`torch.nn.functional.scaled_dot_product_attention` 버전과 속도 비교"] },
+      { h: "버퍼 이해", t: ["보너스 `Chapter03/03_understanding-buffers` 실행", "buffer 없이 마스크를 속성으로 두면 GPU 이동 시 어떤 오류가 나는지 재현"] },
       { h: "어텐션 복잡도 보고서", t: ["문맥 길이 1K, 8K, 128K 일 때 어텐션 점수 행렬 메모리(float16)를 계산", "긴 문맥 LLM이 쓰는 기법 1가지 조사"] },
     ] },
     { type: "credits" },
