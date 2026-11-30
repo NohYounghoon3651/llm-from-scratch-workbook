@@ -158,6 +158,11 @@ module.exports = {
       { eq: "응답은 줄 단위 JSON 스트림 → message.content 를 이어 붙임", why: "query_model 함수가 처리" }] },
     { type: "exercise", id: "7-I", title: "채점 재현성", q: ["같은 응답을 Llama 3 로 5번 채점했더니 점수가 조금씩 다릅니다. 재현성을 높이는 설정과 방법은?"], hint: ["seed, temperature, num_ctx"],
       answer: "요청 options 에 seed 고정, temperature 0 설정(슬라이드 코드에 포함), 같은 모델 버전 사용. 그래도 차이가 있으면 여러 번 채점해 평균·중앙값 사용." },
+
+    { type: "bullets", title: "7장 자기 점검 질문", bullets: ["훈련과 추론의 프롬프트 형식이 같아야 하는 이유는?", "collate 에서 첫 번째 50256 을 남기는 이유는?", "-100 의 의미는?", "응답 추출 시 무엇을 잘라내나?", "LLM 채점의 장점과 한계 각각 하나는?"] },
+
+    { type: "flow", title: "7장 실습 체크", nodes: [{ t: "데이터·형식" }, { t: "collate" }, { t: "미세 튜닝" }, { t: "평가" }],
+      frames: [{ hl: 1, text: ["실습 7-B 손계산과 코드 결과 일치 확인"] }, { hl: 3, text: ["평균 점수와 구간 분포를 함께 보고"] }] },
   ],
   end: [
 

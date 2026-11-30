@@ -66,6 +66,10 @@ optimizer.zero_grad() 가 없어 기울기가 누적됩니다. loss.backward() �
 
 평가: GPU 측정 시 synchronize 사용, 워밍업 실행 제외, 크기가 커질수록 GPU 이득이 커지는 경향을 설명하면 우수.
 
+### 연습 A-N. 부록 A 자기 점검
+
+① 해당 텐서의 기울기를 추적 ② 기울기가 누적되므로 매 스텝 초기화 ③ view 는 연속 메모리 필요, reshape 는 필요 시 복사 ④ 평가 결과를 매번 같게, 섞을 이유가 없음
+
 ### 연습 A-E. 장치 불일치 오류
 
 ① model.to(device) 호출 여부 ② 입력 배치 x.to(device) ③ 타깃 y.to(device). 3장처럼 마스크를 일반 속성으로 둔 경우 register_buffer 사용 여부도 확인.

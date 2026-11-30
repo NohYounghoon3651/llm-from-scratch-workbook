@@ -174,6 +174,14 @@ module.exports = {
     { type: "bullets", title: "여러 GPU 로 훈련하기 (개요)", bullets: ["데이터 병렬(DDP): GPU 마다 모델 복사본, 배치를 나눠 계산 후 기울기 평균", "`torchrun --nproc_per_node=2 script.py` 로 실행", "DistributedSampler 로 GPU 마다 다른 데이터 조각", "모델 병렬: 모델이 GPU 하나에 안 들어갈 때 층을 나눔", "부록 A 보너스 스크립트 `DDP-script.py` 참고"] },
     { type: "exercise", id: "A-J", title: "GPU 속도 비교 실험", q: ["Colab 에서 크기 1000, 2000, 4000 정사각 행렬 곱을 CPU 와 GPU 로 각각 10번 실행해 평균 시간을 표로 만드세요."], hint: ["torch.cuda.synchronize() 로 정확히 측정"],
       answer: "평가: GPU 측정 시 synchronize 사용, 워밍업 실행 제외, 크기가 커질수록 GPU 이득이 커지는 경향을 설명하면 우수." },
+
+    { type: "flow", title: "부록 A 다음에 갈 곳", nodes: [{ t: "2장 텍스트 데이터" }, { t: "3장 어텐션" }, { t: "4장 GPT" }, { t: "5장 훈련" }],
+      frames: [0, 1, 2, 3].map((i) => ({ hl: i, text: [["Dataset·DataLoader 패턴 재사용"], ["nn.Module, 행렬 곱, 브로드캐스팅"], ["nn.Sequential, LayerNorm, 파라미터 세기"], ["훈련 루프, 저장, GPU"]][i] })) },
+    { type: "exercise", id: "A-N", title: "부록 A 자기 점검", q: ["① requires_grad 의 의미 ② zero_grad 가 필요한 이유 ③ view 와 reshape 차이 ④ DataLoader 의 shuffle 을 검증 로더에서 끄는 이유 를 한 줄씩 답하세요."], hint: ["부록 A 치트시트"],
+      answer: "① 해당 텐서의 기울기를 추적 ② 기울기가 누적되므로 매 스텝 초기화 ③ view 는 연속 메모리 필요, reshape 는 필요 시 복사 ④ 평가 결과를 매번 같게, 섞을 이유가 없음" },
+
+    { type: "flow", title: "부록 A 실습 체크", nodes: [{ t: "텐서 연산" }, { t: "자동 미분" }, { t: "MLP 훈련" }, { t: "저장·GPU" }],
+      frames: [{ hl: 1, text: ["손계산 기울기와 autograd 결과 비교"] }, { hl: 3, text: ["CPU·GPU 시간 측정표 완성"] }] },
   ],
   end: [
 

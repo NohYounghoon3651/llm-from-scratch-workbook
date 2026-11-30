@@ -208,6 +208,16 @@ for x, y in train_loader:
 
 > 
 
+### 연습 A-N. 부록 A 자기 점검
+
+- ① requires_grad 의 의미 ② zero_grad 가 필요한 이유 ③ view 와 reshape 차이 ④ DataLoader 의 shuffle 을 검증 로더에서 끄는 이유 를 한 줄씩 답하세요.
+
+힌트: 부록 A 치트시트
+
+풀이:
+
+> 
+
 ### 연습 A-E. 장치 불일치 오류
 
 - 'Expected all tensors to be on the same device' 오류가 났습니다. 확인할 곳 세 가지는?

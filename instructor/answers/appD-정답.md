@@ -72,6 +72,10 @@ norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); track_n
 
 평가: 스텝별 기록의 정확성, 학습률·손실·노름을 같은 x축(step)으로 그려 관계를 설명(예: 학습률 최고점 근처에서 노름이 커짐).
 
+### 연습 D-O. 7장에 부록 D 적용
+
+평가: 설정 명시, 같은 시드 비교, 검증 손실 차이 해석(짧은 훈련에서는 차이가 작을 수 있음).
+
 ### 연습 D-C. 스케줄러 클래스로 바꾸기
 
 lr_lambda = lambda s: (init + s*(peak-init)/warm)/peak if s < warm else (minlr + (peak-minlr)*0.5*(1+math.cos(math.pi*(s-warm)/(total-warm))))/peak; scheduler = LambdaLR(optimizer, lr_lambda); 매 스텝 optimizer.step() 후 scheduler.step(). (실습 정답 검증에서 동등성 확인)
