@@ -70,6 +70,19 @@ module.exports = {
     { type: "exercise", id: "D-E", title: "스케줄 그래프 그리기", q: ["lrAt 함수를 파이썬으로 옮겨 total=1000, warmup=100, peak=6e-4 로 그래프를 그리고, 웜업을 0, 50, 200 으로 바꾼 곡선을 겹쳐 그리세요."], hint: ["matplotlib plot 4개"],
       answer: "평가: 웜업이 길수록 최고점 도달이 늦고 감쇠 구간이 짧아지는 형태를 정확히 그렸는지." },
     { type: "bullets", title: "학습률 찾기(LR range test) 아이디어", bullets: ["아주 작은 lr 에서 시작해 스텝마다 지수적으로 키우며 손실 기록", "손실이 가장 빠르게 줄어드는 구간의 lr 을 후보로", "손실이 폭발하기 직전 lr 의 1/10 정도를 peak 로 정하는 경험칙", "짧은 실험으로 하이퍼파라미터 탐색 시간을 줄임", "과제: 부록 D 훈련 코드로 직접 해 보기"] },
+
+    { type: "grid", title: "선형 감쇠와 코사인 감쇠 비교 (웜업 이후, ×1e-3)", data: [0, 0.2, 0.4, 0.6, 0.8, 1.0].map((p) => [p, M.r((peak - (peak - minlr) * p) * 1000, 2), M.r((minlr + (peak - minlr) * 0.5 * (1 + Math.cos(Math.PI * p))) * 1000, 2)]), colLabels: ["진행률 p", "선형", "코사인"], fmt: 2,
+      frames: [{ hlRow: 1, text: ["초반: 코사인이 더 오래 높은 학습률 유지"] }, { hlRow: 4, text: ["후반: 코사인이 더 빨리 낮아져 부드럽게 수렴"] }] },
+    { type: "exercise", id: "D-I", title: "선형 감쇠 구현", q: ["부록 D 코드의 코사인 식을 선형 감쇠(lr = peak − (peak − min)·p)로 바꾸고, 두 스케줄의 손실 곡선을 비교하세요."], hint: ["progress 계산은 그대로"],
+      answer: "lr = peak_lr - (peak_lr - min_lr) * progress. 작은 데이터에서는 두 곡선 차이가 작음. 평가: 학습률 그래프와 손실 곡선을 함께 제시." },
+
+    { type: "grid", wide: true, title: "학습률 너무 크면/작으면 손실 곡선은?", data: [["너무 큼", "초반 급등, nan, 진동", "웜업, peak 낮추기"], ["적당", "꾸준히 감소 후 완만", "—"], ["너무 작음", "아주 천천히 감소", "peak 높이기, 더 오래 훈련"], ["감쇠 없음", "후반 진동, 정체", "코사인 감쇠"]], colLabels: ["학습률", "손실 곡선 모양", "처방"], fs: 14,
+      frames: [{ hlRow: 0, text: ["부록 D 의 peak 0.01 은 일부러 큰 값 → 웜업 효과가 잘 보임"] }, { hlRow: 3, text: ["감쇠는 마지막 정밀 조정 단계"] }] },
+
+    { type: "flow", title: "부록 D 핵심 정리", nodes: [{ t: "웜업" }, { t: "코사인 감쇠" }, { t: "클리핑" }, { t: "기록·비교" }],
+      frames: [0, 1, 2, 3].map((i) => ({ hl: i, text: [["초반 큰 보폭으로 망가지는 것 방지"], ["후반 작은 보폭으로 정밀 조정"], ["가끔 튀는 기울기의 크기 제한, 방향 유지"], ["학습률·손실·노름을 함께 보고 한 번에 하나씩 바꾸기"]][i] })) },
+    { type: "exercise", id: "D-N", title: "개념 확인 퀴즈", q: ["① 웜업 중 학습률은 어떻게 변하나? ② 코사인 감쇠의 끝값은? ③ clip_grad_norm_ 은 기울기의 무엇을 바꾸고 무엇을 유지하나? ④ 클리핑은 backward 와 step 사이 어디에?"], hint: ["부록 D 정리 슬라이드"],
+      answer: "① 초기값에서 최고점까지 선형 증가 ② min_lr ③ 크기를 줄이고 방향은 유지 ④ backward 뒤, step 앞" },
   ],
   "E:2": [
     { type: "deriv", title: "기울기 폭발이 생기는 이유", lead: "깊은 신경망에서 층마다 기울기에 비슷한 값이 곱해진다고 가정",
@@ -83,6 +96,21 @@ module.exports = {
     { type: "bullets", title: "기울기 노름 모니터링", bullets: ["`clip_grad_norm_` 은 클리핑 **전** 전체 노름을 반환 → 기록해 두기", "노름이 갑자기 커지는 스텝 = 문제 배치 또는 학습률 과다 신호", "노름이 계속 매우 작으면 학습이 멈춘 것 (소실, 학습률 과소)", "훈련 로그에 손실·학습률·노름을 함께 남기는 습관", "실습: train_model 에 노름 기록 추가 후 그래프"] },
     { type: "exercise", id: "D-F", title: "노름 기록 추가", q: ["train_model 에서 clip_grad_norm_ 의 반환값을 리스트에 저장해 스텝별 그래프를 그리는 코드를 추가하세요."], hint: ["norm = torch.nn.utils.clip_grad_norm_(...)"],
       answer: "norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); track_norms.append(norm.item()). 웜업 중에도 기록하려면 클리핑 조건과 별도로 노름을 계산(max_norm=inf)." },
+
+    { type: "deriv", title: "클리핑 후 업데이트 크기 비교 (스칼라 예)", lead: "기울기 노름 10, max_norm 1, 학습률 0.01 (SGD 가정)",
+      lines: [
+        { eq: "클리핑 없음: 이동 거리 = 0.01 × 10 = 0.1", why: "큰 한 걸음" },
+        { eq: "클리핑: 기울기 노름 1 로 축소", why: "배율 0.1" },
+        { eq: "이동 거리 = 0.01 × 1 = 0.01", why: "1/10" },
+        { eq: "Adam 은 원래 보폭이 표준화되지만 큰 기울기가 m, v 를 흔듦", why: "그래서 Adam 에서도 클리핑이 도움" }] },
+    { type: "exercise", id: "D-J", title: "max_norm 바꿔 보기", q: ["max_norm 을 0.1, 1.0, 10.0 으로 바꿔 부록 D 훈련을 실행하고 최종 훈련·검증 손실을 비교하세요. 0.1 이면 어떤 일이 예상되나요?"], hint: ["너무 작은 한계"],
+      answer: "0.1 이면 거의 모든 스텝이 강하게 잘려 학습이 느려짐(사실상 학습률 감소). 10.0 이면 클리핑이 거의 작동하지 않음. 1.0 이 균형점인 경우가 많음." },
+
+    { type: "grid", wide: true, title: "D.3 클리핑 예제 출력 읽기", data: [["find_highest_gradient(model) — 클리핑 전", "가장 큰 기울기 원소 (예: 0.04 수준)"], ["clip_grad_norm_(…, max_norm=1.0)", "전체 노름을 1 로 제한"], ["find_highest_gradient(model) — 클리핑 후", "더 작아진 값 (예: 0.02 수준)"]], colLabels: ["단계", "의미"], fs: 13,
+      frames: [{ text: ["전체 노름이 1 보다 컸기 때문에 모든 원소가 같은 비율로 줄어듦", "정확한 값은 시드·버전에 따라 다름 — 슬라이드 D.3 출력과 비교"] }] },
+
+    { type: "flow", title: "기울기 폭발을 직접 관찰하는 실험", nodes: [{ t: "peak_lr 을 0.1 로 크게" }, { t: "웜업·클리핑 끔" }, { t: "몇 스텝 훈련" }, { t: "손실·노름 기록" }, { t: "클리핑 켜고 반복" }],
+      frames: [{ hl: 3, text: ["손실이 nan 이 되거나 크게 튀는지 확인"] }, { hl: 4, text: ["같은 설정에서 클리핑이 폭주를 막는지 비교", "실습용으로만 — 큰 학습률은 일부러 고른 값"] }] },
   ],
   "E:3": [
     { type: "deriv", title: "그레이디언트 누적: 큰 배치 흉내 내기", lead: "GPU 메모리가 배치 2 만 허용하는데 배치 8 효과를 원할 때",
@@ -108,6 +136,35 @@ module.exports = {
       answer: "3 × 2 = 6번. 줄이는 방법: 에포크를 줄인 짧은 실행으로 후보를 거른 뒤 상위 1~2개만 끝까지, 또는 무작위 탐색, LR range test 로 lr 후보 축소." },
     { type: "exercise", id: "D-G", title: "이어서 훈련할 때의 학습률", q: ["70 스텝에서 저장 후 다시 시작할 때 global_step 을 0 으로 두면 어떤 문제가 생기나요?"], hint: ["웜업이 다시 시작됨"],
       answer: "학습률이 다시 웜업부터 시작해 이미 감쇠 중이던 학습률보다 크게 올라갑니다. 훈련이 흔들릴 수 있으므로 global_step 을 함께 저장해 이어서 계산해야 합니다." },
+
+    { type: "flow", title: "조기 종료(early stopping) 흐름", nodes: [{ t: "에포크마다 검증 손실" }, { t: "최저값 갱신?" }, { t: "예: 모델 저장, 인내 카운터 0" }, { t: "아니오: 카운터 +1" }, { t: "카운터 = patience → 종료" }],
+      frames: [{ hl: 2, text: ["best.pth 에 최고 모델 보관"] }, { hl: 4, text: ["patience=3: 3번 연속 개선 없으면 멈춤", "5장 실습 5-3 과 같은 아이디어"] }] },
+    { type: "deriv", title: "가중치 지수 이동 평균(EMA) 개념", lead: "θ_ema ← β·θ_ema + (1−β)·θ  (β = 0.999)",
+      lines: [
+        { eq: "매 스텝 현재 가중치를 조금씩 섞음", why: "최근 가중치의 부드러운 평균" },
+        { eq: "평가·배포는 θ_ema 로", why: "훈련 잡음이 줄어든 가중치" },
+        { eq: "메모리: 가중치 사본 하나 추가", why: "124M → +0.5 GB" },
+        { eq: "대형 모델 훈련에서 자주 쓰는 보조 기법", why: "이 과목 코드에는 없음 (과제)" }] },
+    { type: "exercise", id: "D-K", title: "EMA 구현 과제", level: "과제", q: ["부록 D 의 train_model 에 EMA 모델(copy.deepcopy)을 추가해 매 스텝 β=0.99 로 갱신하고, 에포크마다 원래 모델과 EMA 모델의 검증 손실을 비교하세요."], hint: ["for p_ema, p in zip(ema.parameters(), model.parameters()): p_ema.data.mul_(β).add_(p.data, alpha=1-β)"],
+      answer: "평가: EMA 갱신 코드 정확성(no_grad), 검증 손실 비교 그래프. 작은 데이터에서는 EMA 검증 손실이 조금 더 안정적인 경향." },
+
+    { type: "table", title: "부록 D 기법 효과 기록 양식", head: ["설정", "최저 검증 손실", "최종 훈련 손실", "손실 급등 횟수", "메모"], colW: [3.4, 2.4, 2.4, 2.3, 1.8],
+      rows: [["5장 기본", "", "", "", ""], ["+ 웜업", "", "", "", ""], ["+ 코사인", "", "", "", ""], ["+ 클리핑", "", "", "", ""], ["+ EMA (과제)", "", "", "", ""]], note: "같은 시드로 한 번에 한 가지씩 추가하며 기록하세요 (종합 연습 D-D)." },
+    { type: "flow", title: "큰 모델 사전 훈련의 흔한 설정 (개괄)", nodes: [{ t: "AdamW β₂ 0.95" }, { t: "웜업 수천 스텝" }, { t: "코사인 → 최고점의 10%" }, { t: "클리핑 1.0" }, { t: "가중치 감쇠 0.1" }],
+      frames: [{ hl: 0, text: ["β₂ 를 0.999 보다 낮추면 큰 기울기 변화에 빨리 적응", "공개된 여러 LLM 훈련 설정에서 흔한 값"] }, { hl: 3, text: ["부록 D 의 세 기법이 실제 대형 훈련 설정의 핵심 구성 요소"] }] },
+    { type: "exercise", id: "D-L", title: "설정 읽기 연습", q: ["어떤 공개 모델 훈련 설정이 'lr 3e-4, warmup 2000 steps, cosine to 3e-5, total 100k steps, grad clip 1.0, wd 0.1' 이라면 ① 1000 스텝 ② 2000 스텝 ③ 51000 스텝의 학습률은? (lr₀=0)"], hint: ["감쇠 p = (51000−2000)/98000 = 0.5"],
+      answer: "① 1.5e-4 (웜업 절반) ② 3e-4 (최고점) ③ p=0.5 → 3e-5 + (3e-4 − 3e-5)×0.5 = 1.65e-4" },
+
+    { type: "deriv", title: "혼합 정밀도 훈련 한 스텝 (개념)", lines: [
+      { eq: "with torch.autocast(device_type='cuda', dtype=torch.bfloat16):", why: "순전파를 16비트로" },
+      { eq: "    loss = calc_loss_batch(...)", why: "행렬 곱이 빨라지고 메모리 절약" },
+      { eq: "loss.backward()", why: "기울기는 자동으로 적절한 정밀도" },
+      { eq: "clip_grad_norm_ → optimizer.step()", why: "가중치는 float32 로 유지" },
+      { eq: "float16 이면 GradScaler 로 손실 배율 조정 필요", why: "bf16 은 보통 불필요" }] },
+    { type: "table", title: "훈련 로그에 남길 항목", head: ["항목", "왜", "얼마나 자주"], colW: [3, 5.6, 3.7],
+      rows: [["훈련 손실", "학습 진행", "매 스텝 또는 평균"], ["검증 손실", "일반화·과적합", "eval_freq 마다"], ["학습률", "스케줄 확인", "매 스텝"], ["기울기 노름", "폭발·소실 진단", "매 스텝"], ["처리 토큰 수·시간", "속도·비용", "주기적으로"]] },
+    { type: "exercise", id: "D-M", title: "로그 CSV 저장", q: ["train_model 이 스텝마다 (step, lr, train_loss, grad_norm) 을 CSV 로 저장하도록 수정하고, pandas 로 읽어 세 그래프를 그리세요."], hint: ["csv.writer 또는 리스트 후 pd.DataFrame.to_csv"],
+      answer: "평가: 스텝별 기록의 정확성, 학습률·손실·노름을 같은 x축(step)으로 그려 관계를 설명(예: 학습률 최고점 근처에서 노름이 커짐)." },
   ],
 
   "A:D.4 train_model 함수": [

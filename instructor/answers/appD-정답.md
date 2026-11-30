@@ -28,6 +28,14 @@ total_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=float('
 
 평가: 웜업이 길수록 최고점 도달이 늦고 감쇠 구간이 짧아지는 형태를 정확히 그렸는지.
 
+### 연습 D-I. 선형 감쇠 구현
+
+lr = peak_lr - (peak_lr - min_lr) * progress. 작은 데이터에서는 두 곡선 차이가 작음. 평가: 학습률 그래프와 손실 곡선을 함께 제시.
+
+### 연습 D-N. 개념 확인 퀴즈
+
+① 초기값에서 최고점까지 선형 증가 ② min_lr ③ 크기를 줄이고 방향은 유지 ④ backward 뒤, step 앞
+
 ### 연습 D-A. 웜업 길이 바꾸기
 
 웜업 100 스텝. t=100: 6e-4 (최고점). t=550: p=0.5, cos(π/2)=0 → lr = 6e-5 + (6e-4−6e-5)×0.5 = 3.30e-4
@@ -35,6 +43,10 @@ total_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=float('
 ### 연습 D-F. 노름 기록 추가
 
 norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); track_norms.append(norm.item()). 웜업 중에도 기록하려면 클리핑 조건과 별도로 노름을 계산(max_norm=inf).
+
+### 연습 D-J. max_norm 바꿔 보기
+
+0.1 이면 거의 모든 스텝이 강하게 잘려 학습이 느려짐(사실상 학습률 감소). 10.0 이면 클리핑이 거의 작동하지 않음. 1.0 이 균형점인 경우가 많음.
 
 ### 연습 D-B. 노름 계산
 
@@ -47,6 +59,18 @@ norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); track_n
 ### 연습 D-G. 이어서 훈련할 때의 학습률
 
 학습률이 다시 웜업부터 시작해 이미 감쇠 중이던 학습률보다 크게 올라갑니다. 훈련이 흔들릴 수 있으므로 global_step 을 함께 저장해 이어서 계산해야 합니다.
+
+### 연습 D-K. EMA 구현 과제
+
+평가: EMA 갱신 코드 정확성(no_grad), 검증 손실 비교 그래프. 작은 데이터에서는 EMA 검증 손실이 조금 더 안정적인 경향.
+
+### 연습 D-L. 설정 읽기 연습
+
+① 1.5e-4 (웜업 절반) ② 3e-4 (최고점) ③ p=0.5 → 3e-5 + (3e-4 − 3e-5)×0.5 = 1.65e-4
+
+### 연습 D-M. 로그 CSV 저장
+
+평가: 스텝별 기록의 정확성, 학습률·손실·노름을 같은 x축(step)으로 그려 관계를 설명(예: 학습률 최고점 근처에서 노름이 커짐).
 
 ### 연습 D-C. 스케줄러 클래스로 바꾸기
 

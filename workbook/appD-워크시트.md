@@ -90,6 +90,26 @@
 
 > 
 
+### 연습 D-I. 선형 감쇠 구현
+
+- 부록 D 코드의 코사인 식을 선형 감쇠(lr = peak − (peak − min)·p)로 바꾸고, 두 스케줄의 손실 곡선을 비교하세요.
+
+힌트: progress 계산은 그대로
+
+풀이:
+
+> 
+
+### 연습 D-N. 개념 확인 퀴즈
+
+- ① 웜업 중 학습률은 어떻게 변하나? ② 코사인 감쇠의 끝값은? ③ clip_grad_norm_ 은 기울기의 무엇을 바꾸고 무엇을 유지하나? ④ 클리핑은 backward 와 step 사이 어디에?
+
+힌트: 부록 D 정리 슬라이드
+
+풀이:
+
+> 
+
 ### 연습 D-A. 웜업 길이 바꾸기
 
 - 전체 스텝 1,000, 웜업 10% 일 때 웜업 스텝 수는? lr_peak=6e-4, lr₀=0 이면 100번째 스텝의 학습률과 550번째 스텝(감쇠 중간)의 학습률은? (lr_min=6e-5)
@@ -105,6 +125,16 @@
 - train_model 에서 clip_grad_norm_ 의 반환값을 리스트에 저장해 스텝별 그래프를 그리는 코드를 추가하세요.
 
 힌트: norm = torch.nn.utils.clip_grad_norm_(...)
+
+풀이:
+
+> 
+
+### 연습 D-J. max_norm 바꿔 보기
+
+- max_norm 을 0.1, 1.0, 10.0 으로 바꿔 부록 D 훈련을 실행하고 최종 훈련·검증 손실을 비교하세요. 0.1 이면 어떤 일이 예상되나요?
+
+힌트: 너무 작은 한계
 
 풀이:
 
@@ -135,6 +165,36 @@
 - 70 스텝에서 저장 후 다시 시작할 때 global_step 을 0 으로 두면 어떤 문제가 생기나요?
 
 힌트: 웜업이 다시 시작됨
+
+풀이:
+
+> 
+
+### 연습 D-K. EMA 구현 과제
+
+- 부록 D 의 train_model 에 EMA 모델(copy.deepcopy)을 추가해 매 스텝 β=0.99 로 갱신하고, 에포크마다 원래 모델과 EMA 모델의 검증 손실을 비교하세요.
+
+힌트: for p_ema, p in zip(ema.parameters(), model.parameters()): p_ema.data.mul_(β).add_(p.data, alpha=1-β)
+
+풀이:
+
+> 
+
+### 연습 D-L. 설정 읽기 연습
+
+- 어떤 공개 모델 훈련 설정이 'lr 3e-4, warmup 2000 steps, cosine to 3e-5, total 100k steps, grad clip 1.0, wd 0.1' 이라면 ① 1000 스텝 ② 2000 스텝 ③ 51000 스텝의 학습률은? (lr₀=0)
+
+힌트: 감쇠 p = (51000−2000)/98000 = 0.5
+
+풀이:
+
+> 
+
+### 연습 D-M. 로그 CSV 저장
+
+- train_model 이 스텝마다 (step, lr, train_loss, grad_norm) 을 CSV 로 저장하도록 수정하고, pandas 로 읽어 세 그래프를 그리세요.
+
+힌트: csv.writer 또는 리스트 후 pd.DataFrame.to_csv
 
 풀이:
 
