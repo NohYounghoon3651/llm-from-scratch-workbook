@@ -7,4 +7,4 @@ numpy>=1.26           # 수치 계산
 pandas>=2.2.1         # 데이터셋 로딩 (6장)
 tqdm>=4.66.1          # 진행 표시줄 (5장~)
 tensorflow>=2.18.0    # OpenAI GPT-2 가중치 파일 읽기 (5~7장)
-psutil>=5.9.5         # Ollama 실행 확인 (7장)
+psutil>=7.2.2         # Ollama 실행 확인 (7장)
