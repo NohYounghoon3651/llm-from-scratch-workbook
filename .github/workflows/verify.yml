@@ -29,7 +29,7 @@ jobs:
         deck: [ch01, ch02, ch03, ch04, appA]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
         with: { node-version: lts/* }
@@ -54,7 +54,7 @@ jobs:
         deck: [ch05, ch06, ch07, appD, appE]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
         with: { node-version: lts/* }
